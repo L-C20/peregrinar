@@ -31,6 +31,7 @@ const rutasPublicas = require("./public");
 const rutasAdmin = require("./admin");
 const rutasPlataforma = require("./platform");
 const rutasMercadoPago = require("./mercadopago");
+const rutasIntegracion = require("./integracion");
 
 
 const router = express.Router();
@@ -59,6 +60,7 @@ router.use("/public", rutasPublicas);
 router.use("/admin", rutasAdmin);
 router.use("/platform", rutasPlataforma);
 router.use("/mercadopago", rutasMercadoPago);
+router.use("/integracion", rutasIntegracion);
 
 
 module.exports = router;

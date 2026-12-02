@@ -77,6 +77,12 @@ const config = {
         publicKey: texto("MERCADOPAGO_PUBLIC_KEY")
     },
 
+    // Clave que usan sistemas externos (el panel de GESTIONTEC) para
+    // crear tiendas. Sin esta variable la entrada queda cerrada.
+    integracion: {
+        clave: texto("INTEGRACION_CLAVE")
+    },
+
     // Aplicacion de la PLATAFORMA en MercadoPago. Cada tienda
     // autoriza esta misma aplicacion con su propia cuenta.
     mercadopagoOAuth: {
