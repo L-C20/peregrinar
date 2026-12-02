@@ -52,5 +52,11 @@ function verificarClave(req, res, next) {
 // { nombre, slug, dominio?, admin_email, admin_nombre?, admin_password? }
 router.post("/tiendas", verificarClave, tiendas.crear);
 
+// GET /api/integracion/tiendas
+router.get("/tiendas", verificarClave, tiendas.listar);
+
+// PATCH /api/integracion/tiendas/:id/estado   { estado }
+router.patch("/tiendas/:id/estado", verificarClave, tiendas.cambiarEstado);
+
 
 module.exports = router;
