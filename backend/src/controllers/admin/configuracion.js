@@ -31,6 +31,7 @@ const { guardarImagenes, eliminarImagen } = require("../../middleware/upload");
 const presentar = require("../presentar");
 
 const repo = require("../../repositories/configuracion");
+const mpOAuth = require("../../services/mercadopagoOAuth");
 
 
 const REDES = [
@@ -572,6 +573,36 @@ async function eliminarMedioPago(req, res) {
 }
 
 
+// =====================================================
+// MERCADO PAGO · CONEXION DE LA CUENTA DE LA TIENDA
+//
+// El panel nunca recibe tokens. Solo sabe si hay cuenta
+// conectada y cual es.
+// =====================================================
+
+async function estadoMercadoPago(req, res) {
+    const estado = await mpOAuth.estado(tenantDe(req));
+    return exito(res, estado);
+}
+
+
+// Devuelve la URL a la que el panel debe mandar al navegador.
+// Es POST y no un enlace directo porque la autorizacion necesita
+// el token de la sesion, que un enlace no lleva.
+async function conectarMercadoPago(req, res) {
+    const url = mpOAuth.iniciarConexion(tenantDe(req));
+    return exito(res, { url });
+}
+
+
+async function desconectarMercadoPago(req, res) {
+    await mpOAuth.desconectar(tenantDe(req));
+    return exito(res, {
+        mensaje: "Se desconectó Mercado Pago. Los cobros con esa cuenta quedan apagados."
+    });
+}
+
+
 module.exports = {
     leer,
     guardarIdentidad, quitarImagen,
@@ -579,5 +610,6 @@ module.exports = {
     guardarContacto,
     guardarRedes,
     guardarSitio,
-    listarMediosPago, crearMedioPago, actualizarMedioPago, eliminarMedioPago
+    listarMediosPago, crearMedioPago, actualizarMedioPago, eliminarMedioPago,
+    estadoMercadoPago, conectarMercadoPago, desconectarMercadoPago
 };

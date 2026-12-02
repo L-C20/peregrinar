@@ -46,6 +46,24 @@ async function porDominio(dominio) {
 }
 
 
+// Sin cache: se usa solo al volver de MercadoPago, una vez por
+// conexion. Devuelve el dominio principal, o el primero si no hay
+// ninguno marcado como principal.
+async function dominioPrincipal(tenantId) {
+
+    const resultado = await query(
+        `SELECT dominio
+         FROM tenant_dominios
+         WHERE tenant_id = $1
+         ORDER BY principal DESC, created_at ASC
+         LIMIT 1`,
+        [tenantId]
+    );
+
+    return resultado.rows[0]?.dominio || null;
+}
+
+
 async function crear(datos) {
 
     const resultado = await query(`
@@ -137,6 +155,7 @@ function olvidar(tenant) {
 
 module.exports = {
     crear,
+    dominioPrincipal,
     porDominio,
     porSlug,
     porId,

@@ -280,4 +280,16 @@ router.delete("/configuracion/medios-pago/:id",
     editarConfiguracion, configuracion.eliminarMedioPago);
 
 
+// ---------- MERCADO PAGO (conexion de la cuenta de la tienda) ----------
+
+router.get("/configuracion/mercadopago",
+    verConfiguracion, configuracion.estadoMercadoPago);
+
+router.post("/configuracion/mercadopago/conectar",
+    editarConfiguracion, configuracion.conectarMercadoPago);
+
+router.delete("/configuracion/mercadopago",
+    editarConfiguracion, configuracion.desconectarMercadoPago);
+
+
 module.exports = router;

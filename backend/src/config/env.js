@@ -75,6 +75,16 @@ const config = {
     mercadopago: {
         accessToken: texto("MERCADOPAGO_ACCESS_TOKEN"),
         publicKey: texto("MERCADOPAGO_PUBLIC_KEY")
+    },
+
+    // Aplicacion de la PLATAFORMA en MercadoPago. Cada tienda
+    // autoriza esta misma aplicacion con su propia cuenta.
+    mercadopagoOAuth: {
+        clientId: texto("MERCADOPAGO_CLIENT_ID"),
+        clientSecret: texto("MERCADOPAGO_CLIENT_SECRET"),
+        // 32 bytes en hexadecimal (64 caracteres). Cifra los tokens
+        // de las tiendas. Si se pierde, las tiendas deben reconectarse.
+        claveCifrado: texto("CLAVE_CIFRADO")
     }
 
 };

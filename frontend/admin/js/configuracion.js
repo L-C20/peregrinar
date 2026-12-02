@@ -71,6 +71,7 @@
     let actual = "tienda";
     let config = null;
     let medios = [];
+    let mercadoPago = null;
 
 
     // =================================================
@@ -535,6 +536,8 @@
 
         return crear("div", {}, [
 
+            tarjetaMercadoPago(),
+
             crear("div", { clase: "tarjeta" }, [
                 crear("div", { clase: "tarjeta__encabezado" }, [
                     crear("h3", { clase: "tarjeta__titulo", texto: "Formas de pago" }),
@@ -554,6 +557,109 @@
                 texto: "Ya están cargadas todas las formas de pago disponibles."
             })
         ]);
+    }
+
+
+    // Conexión de la cuenta de Mercado Pago de ESTA tienda. El
+    // cobro sale a esa cuenta: la plataforma solo guarda el permiso.
+    function tarjetaMercadoPago() {
+
+        const conectada = mercadoPago?.conectada === true;
+
+        const cuerpo = conectada
+            ? [
+                crear("p", { clase: "campo__pista", estilo: "margin-bottom:12px",
+                             texto: "Tu cuenta de Mercado Pago está conectada. " +
+                                    "Las ventas con Mercado Pago se cobran en esa cuenta." }),
+                crear("p", { clase: "campo__pista",
+                             texto: "Cuenta: " + mercadoPago.cuenta })
+            ]
+            : [
+                crear("p", { clase: "campo__pista", estilo: "margin-bottom:12px",
+                             texto: "Conectá tu cuenta de Mercado Pago para cobrar las " +
+                                    "ventas directamente en tu cuenta. Se abre Mercado " +
+                                    "Pago para que autorices la conexión." })
+            ];
+
+        const boton = crear("button", {
+            clase: conectada
+                ? "boton boton--fantasma es-peligro"
+                : "boton boton--primario",
+            type: "button",
+            texto: conectada ? "Desconectar" : "Conectar Mercado Pago",
+            onClick: (evento) => conectada
+                ? desconectarMercadoPago(evento.currentTarget)
+                : conectarMercadoPago(evento.currentTarget)
+        });
+
+        return crear("div", { clase: "tarjeta" }, [
+            crear("div", { clase: "tarjeta__encabezado" }, [
+                crear("h3", { clase: "tarjeta__titulo", texto: "Mercado Pago" }),
+                conectada && crear("span", {
+                    clase: "etiqueta etiqueta--activo", texto: "Conectada"
+                })
+            ]),
+            crear("div", { clase: "tarjeta__cuerpo" }, cuerpo),
+            crear("div", { clase: "tarjeta__pie" }, [boton])
+        ]);
+    }
+
+
+    async function conectarMercadoPago(boton) {
+
+        await EP.util.ocupado(boton, async () => {
+            try {
+                const respuesta = await EP.api.post("/api/admin/configuracion/mercadopago/conectar");
+                // Va a Mercado Pago. Al autorizar, vuelve al panel con ?mp=conectado.
+                window.location.href = respuesta.url;
+            } catch (error) {
+                EP.notificar.error(error.message);
+            }
+        });
+    }
+
+
+    async function desconectarMercadoPago(boton) {
+
+        if (!window.confirm(
+            "¿Desconectar Mercado Pago? Mientras esté desconectada, " +
+            "no vas a poder cobrar con Mercado Pago."
+        )) return;
+
+        await EP.util.ocupado(boton, async () => {
+            try {
+                const respuesta = await EP.api.eliminar("/api/admin/configuracion/mercadopago");
+                mercadoPago = { conectada: false };
+                EP.notificar.exito(respuesta.mensaje);
+                dibujar();
+            } catch (error) {
+                EP.notificar.error(error.message);
+            }
+        });
+    }
+
+
+    // Aviso al volver de Mercado Pago. Se lee una vez y se borra de la
+    // dirección para que un recargo no lo repita.
+    function avisarResultadoMercadoPago() {
+
+        const parametros = new URLSearchParams(window.location.search);
+        const resultado = parametros.get("mp");
+
+        if (!resultado) return;
+
+        if (resultado === "conectado") {
+            EP.notificar.exito("Mercado Pago quedó conectado a tu tienda");
+        } else {
+            EP.notificar.error(
+                "No se pudo conectar Mercado Pago. Revisá los datos y volvé a intentarlo"
+            );
+        }
+
+        parametros.delete("mp");
+        const limpia = parametros.toString();
+        window.history.replaceState({}, "",
+            window.location.pathname + (limpia ? "?" + limpia : ""));
     }
 
 
@@ -878,6 +984,11 @@
     }
 
 
+    async function cargarMercadoPago() {
+        mercadoPago = await EP.api.get("/api/admin/configuracion/mercadopago");
+    }
+
+
     // =================================================
     // ARRANQUE
     // =================================================
@@ -891,7 +1002,8 @@
         try {
             [config] = await Promise.all([
                 EP.api.get("/api/admin/configuracion"),
-                cargarMedios()
+                cargarMedios(),
+                cargarMercadoPago()
             ]);
 
         } catch (error) {
@@ -904,6 +1016,7 @@
             return;
         }
 
+        avisarResultadoMercadoPago();
         dibujar();
 
     })();
