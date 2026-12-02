@@ -46,6 +46,42 @@ async function porDominio(dominio) {
 }
 
 
+// -----------------------------------------------------
+// PLATAFORMA · solo el superadmin
+// Sin cache: lo leen y cambian pocas veces, desde el panel
+// de plataforma.
+// -----------------------------------------------------
+
+async function listarTodas() {
+
+    const resultado = await query(
+        `SELECT t.id, t.nombre, t.slug, t.estado, t.plan, t.created_at,
+                (SELECT d.dominio
+                 FROM tenant_dominios d
+                 WHERE d.tenant_id = t.id
+                 ORDER BY d.principal DESC, d.created_at ASC
+                 LIMIT 1) AS dominio
+         FROM tenants t
+         ORDER BY t.created_at DESC`
+    );
+
+    return resultado.rows;
+}
+
+
+async function cambiarEstado(id, estado) {
+
+    const resultado = await query(
+        `UPDATE tenants SET estado = $2
+         WHERE id = $1
+         RETURNING id, nombre, slug, estado, plan, created_at`,
+        [id, estado]
+    );
+
+    return resultado.rows[0] || null;
+}
+
+
 // Sin cache: se usa solo al volver de MercadoPago, una vez por
 // conexion. Devuelve el dominio principal, o el primero si no hay
 // ninguno marcado como principal.
@@ -155,6 +191,8 @@ function olvidar(tenant) {
 
 module.exports = {
     crear,
+    listarTodas,
+    cambiarEstado,
     dominioPrincipal,
     porDominio,
     porSlug,

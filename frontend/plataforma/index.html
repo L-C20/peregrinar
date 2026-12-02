@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Tiendas · Plataforma</title>
+
+    <link rel="stylesheet" href="/shared/css/tokens.css">
+    <link rel="stylesheet" href="/shared/css/base.css">
+    <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body class="admin-body" data-seccion="plataforma" data-titulo="Plataforma">
+
+    <main class="contenido" data-contenido>
+
+        <div class="pagina">
+            <div class="pagina__texto">
+                <h2 class="pagina__titulo">Tiendas</h2>
+                <p class="pagina__ayuda">Todas las tiendas de la plataforma. Desde acá das de alta y das de baja.</p>
+            </div>
+            <div class="pagina__acciones">
+                <button class="boton boton--primario" type="button" id="btnNueva" hidden>Nueva tienda</button>
+                <button class="boton boton--suave" type="button" id="btnSalir">Salir</button>
+            </div>
+        </div>
+
+        <div id="panel">
+            <div class="cargando"><span class="giro"></span></div>
+        </div>
+
+    </main>
+
+    <script src="/shared/js/sesion.js"></script>
+    <script src="/shared/js/api.js"></script>
+    <script src="/shared/js/notificaciones.js"></script>
+    <script src="/admin/js/comunes.js"></script>
+    <script src="js/plataforma.js"></script>
+
+</body>
+</html>

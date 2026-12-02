@@ -187,6 +187,7 @@ app.use("/assets", express.static(path.join(FRONTEND, "assets"), { maxAge: "7d" 
 app.use("/admin", express.static(path.join(FRONTEND, "admin")));
 app.use("/auth", express.static(path.join(FRONTEND, "auth")));
 app.use("/landing", express.static(path.join(FRONTEND, "landing")));
+app.use("/plataforma", express.static(path.join(FRONTEND, "plataforma")));
 app.use(express.static(PUBLICO));
 
 

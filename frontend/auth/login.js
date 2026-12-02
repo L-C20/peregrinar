@@ -24,7 +24,7 @@
 
     // Si la sesión sigue viva, no tiene sentido pedir el login.
     if (EP.sesion.activa()) {
-        window.location.replace("/admin/");
+        window.location.replace(EP.sesion.rol() === "superadmin" ? "/plataforma/" : "/admin/");
         return;
     }
 
@@ -156,7 +156,10 @@
             });
 
             // replace() para que el botón "atrás" no vuelva al login.
-            window.location.replace("/admin/");
+            // El superadmin no tiene tienda: va a su propio panel.
+            window.location.replace(
+                datos.usuario.rol === "superadmin" ? "/plataforma/" : "/admin/"
+            );
 
         } catch (error) {
 
