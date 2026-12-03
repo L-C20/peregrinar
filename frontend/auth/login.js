@@ -49,7 +49,9 @@
             document.title = `Ingresar · ${datos.tienda.nombre}`;
         })
         .catch(() => {
-            nombreTienda.textContent = "Panel";
+            // Sin tienda reconocida (no abrieron el link de su tienda)
+            nombreTienda.textContent = "GestionTec";
+            document.title = "Ingresar · GestionTec";
         });
 
 

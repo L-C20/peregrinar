@@ -63,7 +63,9 @@ const config = {
 
     multiTenant: {
         // Tenant de la tienda publica cuando el dominio no esta registrado.
-        slugPorDefecto: texto("DEFAULT_TENANT_SLUG", "editorial-peregrinar")
+        // Vacio = sin tienda por defecto: una visita sin tienda reconocida
+        // no ve el catalogo de ninguna tienda (por ejemplo, Editorial).
+        slugPorDefecto: texto("DEFAULT_TENANT_SLUG", "")
     },
 
     almacenamiento: {
