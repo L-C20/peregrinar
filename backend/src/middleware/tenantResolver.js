@@ -36,6 +36,76 @@ function dominioDe(req) {
 
 
 // -----------------------------------------------------
+// TIENDA SIN DOMINIO PROPIO
+//
+// Una tienda nueva se entrega con un link de la plataforma:
+//   /login/?tienda=ropaxyz
+// Al abrirlo se guarda una cookie con el identificador de la
+// tienda. Desde ahí, todas las peticiones de ese navegador
+// llegan con la tienda correcta, sin tocar el frontend.
+//
+// Solo aplica cuando el dominio NO es de una tienda: si el
+// dominio ya está registrado, manda el dominio.
+// -----------------------------------------------------
+
+const NOMBRE_COOKIE_TIENDA = "ep_tienda";
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const DURACION_COOKIE_MS = 30 * 24 * 60 * 60 * 1000;
+
+
+function tiendaDeCookie(req) {
+
+    const cabecera = req.headers.cookie || "";
+
+    const par = cabecera
+        .split(";")
+        .map(texto => texto.trim())
+        .find(texto => texto.startsWith(NOMBRE_COOKIE_TIENDA + "="));
+
+    if (!par) return null;
+
+    let valor;
+    try {
+        valor = decodeURIComponent(par.slice(NOMBRE_COOKIE_TIENDA.length + 1));
+    } catch {
+        return null;
+    }
+
+    return SLUG.test(valor) ? valor : null;
+}
+
+
+// Si la visita trae ?tienda=slug y esa tienda existe, guarda la
+// cookie. Va antes de las rutas.
+async function recordarTiendaDelLink(req, res, next) {
+    try {
+
+        const pedido = req.method === "GET" ? req.query.tienda : null;
+
+        if (typeof pedido === "string" && pedido.length <= 60 && SLUG.test(pedido)) {
+
+            const tienda = await tenants.porSlug(pedido);
+
+            if (tienda) {
+                res.cookie(NOMBRE_COOKIE_TIENDA, pedido, {
+                    maxAge: DURACION_COOKIE_MS,
+                    httpOnly: true,
+                    sameSite: "lax",
+                    secure: config.esProduccion,
+                    path: "/"
+                });
+            }
+        }
+
+        next();
+
+    } catch (falla) {
+        next(falla);
+    }
+}
+
+
+// -----------------------------------------------------
 // MIDDLEWARE
 // -----------------------------------------------------
 
@@ -57,6 +127,17 @@ async function tenantResolver(req, res, next) {
             if (pedido) {
                 tenant = pedido;
                 origen = "query (solo desarrollo)";
+            }
+        }
+
+
+        // Tienda sin dominio propio: la que quedó guardada en la
+        // cookie al abrir el link de la tienda.
+        if (!tenant) {
+            const slugCookie = tiendaDeCookie(req);
+            if (slugCookie) {
+                tenant = await tenants.porSlug(slugCookie);
+                origen = "cookie de tienda";
             }
         }
 
@@ -127,4 +208,4 @@ function tenantDe(req) {
 }
 
 
-module.exports = { tenantResolver, tenantDe, dominioDe };
+module.exports = { tenantResolver, recordarTiendaDelLink, tenantDe, dominioDe };

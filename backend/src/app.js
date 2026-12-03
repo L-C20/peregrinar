@@ -165,6 +165,9 @@ app.use((req, res, next) => {
 // API
 // -----------------------------------------------------
 
+// Link de una tienda sin dominio propio: /login/?tienda=slug
+app.use(require("./middleware/tenantResolver").recordarTiendaDelLink);
+
 app.use("/api", rutasApi);
 
 
