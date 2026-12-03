@@ -13,6 +13,7 @@
     "crear-tenant": "node scripts/crear-tenant.js",
     "crear-usuario": "node scripts/crear-usuario.js",
     "crear-superadmin": "node scripts/crear-superadmin.js",
+    "completar-estructura": "node scripts/completar-estructura.js",
     "verificar": "node scripts/verificar-aislamiento.js",
     "bd:iniciar": "node scripts/bd.js iniciar",
     "bd:detener": "node scripts/bd.js detener",

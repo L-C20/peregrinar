@@ -47,6 +47,94 @@ const MEDIOS_PAGO = [
 ];
 
 
+// Contenido que trae toda tienda nueva: las mismas secciones que
+// Editorial Peregrinar (dos paginas de texto, preguntas frecuentes
+// y una galeria), con textos neutros que cada tienda edita desde
+// el panel. Los productos y las categorias no se copian: son de
+// cada negocio.
+function contenidoBase(nombreTienda) {
+    return {
+        paginas: [
+            {
+                clave: "nosotros",
+                titulo: "Nosotros",
+                subtitulo: "Quiénes somos",
+                contenido:
+                    `<p>Contá aquí la historia y la misión de ${nombreTienda}.</p>` +
+                    "<p>Este texto se edita desde el panel, en la sección Contenido.</p>"
+            },
+            {
+                clave: "trabajos-personalizados",
+                titulo: "Trabajos personalizados",
+                subtitulo: "A medida",
+                contenido:
+                    "<p>Describí los trabajos personalizados que podés realizar.</p>" +
+                    "<p>Invitá a tus clientes a escribirte para pedir un presupuesto.</p>"
+            }
+        ],
+        faq: [
+            { pregunta: "¿Hacen envíos?",
+              respuesta: "Completá aquí los datos de envío de la tienda." },
+            { pregunta: "¿Qué formas de pago aceptan?",
+              respuesta: "Completá aquí las formas de pago disponibles." },
+            { pregunta: "¿Puedo retirar el pedido personalmente?",
+              respuesta: "Completá aquí los datos y horarios de retiro." }
+        ],
+        galerias: [
+            { nombre: "Trabajos realizados", slug: "trabajos-realizados", orden: 0,
+              descripcion: "Algunos de los trabajos que hicimos" }
+        ]
+    };
+}
+
+
+// Agrega el contenido que falte. Nunca pisa lo que la tienda ya
+// tiene: las paginas y galerias se saltean si la clave o el slug
+// ya existen, y las preguntas solo se cargan si no hay ninguna.
+async function insertarContenido(cliente, tenantId, { paginas = [], faq = [], galerias = [] }) {
+
+    const { rows: [{ cantidad }] } = await cliente.query(
+        "SELECT COUNT(*)::int AS cantidad FROM faq WHERE tenant_id = $1",
+        [tenantId]
+    );
+
+    if (cantidad === 0) {
+        let orden = 0;
+        for (const item of faq) {
+            await cliente.query(
+                `INSERT INTO faq (tenant_id, pregunta, respuesta, orden)
+                 VALUES ($1, $2, $3, $4)`,
+                [tenantId, item.pregunta, item.respuesta, orden++]
+            );
+        }
+    }
+
+    for (const pagina of paginas) {
+        await cliente.query(
+            `INSERT INTO paginas_contenido (tenant_id, clave, titulo, subtitulo, contenido)
+             VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT (tenant_id, clave) DO NOTHING`,
+            [tenantId, pagina.clave, pagina.titulo, pagina.subtitulo, pagina.contenido]
+        );
+    }
+
+    for (const galeria of galerias) {
+        await cliente.query(
+            `INSERT INTO galerias (tenant_id, nombre, slug, descripcion, orden)
+             VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT (tenant_id, slug) DO NOTHING`,
+            [tenantId, galeria.nombre, galeria.slug, galeria.descripcion, galeria.orden]
+        );
+    }
+}
+
+
+// Para tiendas que ya existen (creadas antes de esta estructura).
+async function completarContenidoBase(cliente, tenant) {
+    await insertarContenido(cliente, tenant.id, contenidoBase(tenant.nombre));
+}
+
+
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DOMINIO = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/;
 
@@ -94,7 +182,8 @@ async function crearTenant(cliente, {
     apariencia = {},
     sitio = {},
     contacto = {},
-    mediosPago = MEDIOS_PAGO
+    mediosPago = MEDIOS_PAGO,
+    contenido = null
 }) {
 
     // ---------- VALIDACION ----------
@@ -180,8 +269,21 @@ async function crearTenant(cliente, {
     }
 
 
+    // ---------- CONTENIDO ----------
+    // Por defecto, la misma estructura para todas las tiendas.
+    // El seed de Editorial pasa sus propios textos.
+
+    await insertarContenido(
+        cliente,
+        tenant.id,
+        contenido || contenidoBase(tenant.nombre)
+    );
+
+
     return tenant;
 }
 
 
-module.exports = { crearTenant, MODULOS, MEDIOS_PAGO };
+module.exports = {
+    crearTenant, completarContenidoBase, contenidoBase, MODULOS, MEDIOS_PAGO
+};

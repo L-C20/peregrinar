@@ -239,7 +239,10 @@ async function sembrar() {
             // El dominio real se agrega cuando exista.
             dominios: ["localhost"],
             apariencia: APARIENCIA,
-            sitio: SITIO
+            sitio: SITIO,
+            // Mismas secciones que cualquier tienda nueva, con los
+            // textos propios de Editorial.
+            contenido: { paginas: PAGINAS, faq: FAQ, galerias: GALERIAS }
         });
 
         const tenantId = tenant.id;
@@ -322,39 +325,6 @@ async function sembrar() {
 
         ok(`${PRODUCTOS.length} productos de ejemplo creados`);
 
-
-        // ---------------------------------------------
-        // CONTENIDO
-        // ---------------------------------------------
-
-        let ordenFaq = 0;
-
-        for (const item of FAQ) {
-            await cliente.query(
-                `INSERT INTO faq (tenant_id, pregunta, respuesta, orden)
-                 VALUES ($1, $2, $3, $4)`,
-                [tenantId, item.pregunta, item.respuesta, ordenFaq++]
-            );
-        }
-
-        for (const pagina of PAGINAS) {
-            await cliente.query(
-                `INSERT INTO paginas_contenido
-                     (tenant_id, clave, titulo, subtitulo, contenido)
-                 VALUES ($1, $2, $3, $4, $5)`,
-                [tenantId, pagina.clave, pagina.titulo,
-                 pagina.subtitulo, pagina.contenido]
-            );
-        }
-
-        for (const galeria of GALERIAS) {
-            await cliente.query(
-                `INSERT INTO galerias (tenant_id, nombre, slug, descripcion, orden)
-                 VALUES ($1, $2, $3, $4, $5)`,
-                [tenantId, galeria.nombre, galeria.slug,
-                 galeria.descripcion, galeria.orden]
-            );
-        }
 
         ok(`${FAQ.length} preguntas frecuentes, ${PAGINAS.length} páginas y ${GALERIAS.length} galería`);
     });
