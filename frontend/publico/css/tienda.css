@@ -428,7 +428,12 @@ body {
     object-fit: cover;
 }
 
-.categoria__fondo + .categoria__texto { color: #fff; }
+/* El velo va entre la imagen y el texto: el selector tiene que
+   alcanzar al texto sin depender de ser su hermano inmediato. */
+.categoria__fondo ~ .categoria__texto {
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
+}
 
 .categoria__fondo ~ .categoria__velo {
     position: absolute;
