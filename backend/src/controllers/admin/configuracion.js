@@ -286,6 +286,29 @@ async function quitarFondoPortada(req, res) {
 
 
 // =====================================================
+// PATCH /api/admin/configuracion/apariencia/fondo-portada/opacidad
+// Cuanto se ve la imagen de fondo: 100 completa, 0 invisible.
+// =====================================================
+
+async function guardarOpacidadFondoPortada(req, res) {
+
+    const tenantId = tenantDe(req);
+
+    const opacidad = validar.numero(req.body.opacidad, {
+        campo: "la transparencia", requerido: true,
+        min: 0, max: 100, entero: true
+    });
+
+    const apariencia = await repo.guardarOpacidadPortada(tenantId, opacidad);
+
+    return exito(res, {
+        apariencia: presentar.aparienciaEditable(apariencia),
+        mensaje: "La transparencia de la imagen se guardó"
+    });
+}
+
+
+// =====================================================
 // PUT /api/admin/configuracion/apariencia
 //
 // Colores, tipografias y estilo. NO toca el nombre, el logo ni
@@ -674,7 +697,7 @@ module.exports = {
     leer,
     guardarIdentidad, quitarImagen,
     guardarApariencia, restablecerApariencia,
-    subirFondoPortada, quitarFondoPortada,
+    subirFondoPortada, quitarFondoPortada, guardarOpacidadFondoPortada,
     guardarContacto,
     guardarRedes,
     guardarSitio,

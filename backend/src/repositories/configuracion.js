@@ -26,7 +26,7 @@ const CAMPOS_APARIENCIA = `
     fuente_principal, fuente_titulos, tamano_titulos, peso_titulos,
     estilo_botones, estilo_tarjetas,
     texto_bienvenida, texto_subtitulo, texto_boton_principal,
-    mensaje_destacado, imagen_portada, tono_portada
+    mensaje_destacado, imagen_portada, tono_portada, opacidad_portada
 `;
 
 
@@ -159,6 +159,16 @@ function guardarFondoPortada(tenantId, { imagen, tono }) {
          WHERE tenant_id = $1
          RETURNING ${CAMPOS_APARIENCIA}`,
         [imagen, tono]
+    );
+}
+
+
+function guardarOpacidadPortada(tenantId, opacidad) {
+    return fila(tenantId,
+        `UPDATE configuracion_apariencia SET opacidad_portada = $2
+         WHERE tenant_id = $1
+         RETURNING ${CAMPOS_APARIENCIA}`,
+        [opacidad]
     );
 }
 
@@ -434,7 +444,7 @@ async function pedidosConMedio(tenantId, tipo) {
 module.exports = {
 
     apariencia, guardarIdentidad, quitarImagenIdentidad,
-    guardarFondoPortada, quitarFondoPortada,
+    guardarFondoPortada, quitarFondoPortada, guardarOpacidadPortada,
     guardarApariencia, restablecerApariencia,
 
     sitio, guardarSitio,

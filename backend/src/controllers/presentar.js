@@ -246,6 +246,7 @@ function aparienciaEditable(fila) {
     return {
         imagen_portada_url: storage.url(fila.imagen_portada),
         tono_portada: fila.tono_portada,
+        opacidad_portada: fila.opacidad_portada,
 
         color_principal: fila.color_principal,
         color_secundario: fila.color_secundario,

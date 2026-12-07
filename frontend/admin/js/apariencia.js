@@ -456,6 +456,8 @@
                     })
                     : null,
 
+                url ? tarjetaTransparenciaPortada() : null,
+
                 crear("div", { estilo: "display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" }, [
                     crear("label", { clase: "boton boton--suave", for: "archivoFondoPortada" },
                         [url ? "Cambiar imagen" : "Elegir imagen"]),
@@ -478,8 +480,54 @@
     }
 
 
+    // Transparencia: 100 = imagen completa, 0 = invisible (queda el
+    // color de fondo de la tienda). Se muestra el valor mientras se
+    // mueve y se guarda al soltar el control.
+    function tarjetaTransparenciaPortada() {
+
+        const actual = valores.opacidad_portada ?? 100;
+        const etiqueta = crear("strong", { texto: `${actual}%` });
+
+        const control = crear("input", {
+            type: "range", min: 0, max: 100, step: 5,
+            value: actual,
+            estilo: "width:100%;margin-top:6px",
+            onInput: (evento) => {
+                etiqueta.textContent = `${evento.target.value}%`;
+            },
+            onChange: (evento) => guardarOpacidadPortada(Number(evento.target.value))
+        });
+
+        return crear("div", { estilo: "margin-top:12px" }, [
+            crear("div", { estilo: "display:flex;justify-content:space-between" }, [
+                crear("span", { clase: "campo__etiqueta", texto: "Transparencia de la imagen" }),
+                etiqueta
+            ]),
+            control
+        ]);
+    }
+
+
+    async function guardarOpacidadPortada(opacidad) {
+        try {
+            const respuesta = await EP.api.patch(
+                "/api/admin/configuracion/apariencia/fondo-portada/opacidad",
+                { opacidad }
+            );
+
+            valores.opacidad_portada = respuesta.apariencia.opacidad_portada;
+            guardados.opacidad_portada = valores.opacidad_portada;
+            refrescar();
+            EP.notificar.exito(respuesta.mensaje);
+
+        } catch (error) {
+            EP.notificar.error(error.message);
+        }
+    }
+
+
     function aplicarFondoPortada(apariencia) {
-        for (const clave of ["imagen_portada_url", "tono_portada"]) {
+        for (const clave of ["imagen_portada_url", "tono_portada", "opacidad_portada"]) {
             valores[clave] = apariencia[clave] ?? null;
             guardados[clave] = valores[clave];
         }

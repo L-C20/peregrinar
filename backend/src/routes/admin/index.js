@@ -265,6 +265,9 @@ router.put("/configuracion/apariencia/fondo-portada",
 router.delete("/configuracion/apariencia/fondo-portada",
     editarConfiguracion, configuracion.quitarFondoPortada);
 
+router.patch("/configuracion/apariencia/fondo-portada/opacidad",
+    editarConfiguracion, configuracion.guardarOpacidadFondoPortada);
+
 router.put("/configuracion/contacto", editarConfiguracion, configuracion.guardarContacto);
 
 router.put("/configuracion/redes", editarConfiguracion, configuracion.guardarRedes);

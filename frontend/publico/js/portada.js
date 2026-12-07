@@ -54,15 +54,17 @@
         if (fondo) clases.push("portada--con-fondo");
         if (fondo?.tono === "claro") clases.push("portada--sobre-claro");
 
-        const estiloFondo = fondo
-            ? {
-                style: `background-image: ${fondo.tono === "claro"
-                    ? "linear-gradient(rgba(255,255,255,.4), rgba(255,255,255,.4))"
-                    : "linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45))"}, url("${fondo.url.replace(/"/g, "%22")}")`
-              }
-            : {};
+        // La imagen es una capa propia, detrás del contenido, para poder
+        // darle transparencia sin tocar el texto.
+        const capaFondo = fondo && crear("div", {
+            clase: "portada__fondo",
+            style: `opacity: ${(fondo.opacidad ?? 100) / 100}; background-image: ${fondo.tono === "claro"
+                ? "linear-gradient(rgba(255,255,255,.4), rgba(255,255,255,.4))"
+                : "linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45))"}, url("${fondo.url.replace(/"/g, "%22")}")`
+        });
 
-        const portada = crear("section", { clase: clases.join(" "), ...estiloFondo }, [
+        const portada = crear("section", { clase: clases.join(" ") }, [
+            capaFondo,
             crear("div", { clase: "contenedor" }, [
                 crear("div", { clase: "portada__texto" }, [
 

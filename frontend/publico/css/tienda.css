@@ -227,7 +227,22 @@ body {
 .portada__acciones { display: flex; gap: var(--espacio-3); flex-wrap: wrap; }
 
 /* Con imagen de fondo: el texto sigue el tono de la imagen. */
-.portada--con-fondo { background-size: cover; background-position: center; }
+/* La imagen de fondo va en una capa detrás del contenido. Su opacidad
+   la fija el estilo en línea, según lo elegido en el panel. */
+.portada--con-fondo {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.portada__fondo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+    pointer-events: none;
+}
 
 .portada--con-fondo .portada__titulo,
 .portada--con-fondo .portada__subtitulo {

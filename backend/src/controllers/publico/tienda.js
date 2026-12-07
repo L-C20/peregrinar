@@ -46,7 +46,11 @@ function armarApariencia(fila) {
 
         // Imagen de fondo de la portada y el tono de su zona de texto.
         fondo_portada: fila.imagen_portada
-            ? { url: storage.url(fila.imagen_portada), tono: fila.tono_portada }
+            ? {
+                url: storage.url(fila.imagen_portada),
+                tono: fila.tono_portada,
+                opacidad: fila.opacidad_portada
+              }
             : null,
 
         colores: {
