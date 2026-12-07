@@ -248,8 +248,10 @@ async function crearTenant(cliente, {
     // Lo que no se indique queda con los valores por defecto
     // de la migracion 005, que son los mismos que tokens.css.
 
+    // El texto de los productos arranca igual que el texto general.
     await insertarConfiguracion(cliente, "configuracion_apariencia", tenant.id, {
         nombre_tienda: tenant.nombre,
+        color_tarjeta_texto: apariencia.color_texto,
         ...apariencia
     });
 

@@ -150,11 +150,31 @@ body {
         background: var(--color-fondo);
         box-shadow: -8px 0 32px rgba(0, 0, 0, .16);
         transform: translateX(100%);
-        transition: transform 240ms cubic-bezier(.32, .72, 0, 1);
+        visibility: hidden;
+        box-shadow: none;
+        transition: transform 240ms cubic-bezier(.32, .72, 0, 1),
+                    visibility 0s linear 240ms, box-shadow 240ms;
         overflow-y: auto;
     }
 
-    .navegacion.abierta { transform: translateX(0); }
+    /* Cerrado no se ve ni su sombra: el menu queda fuera de la pantalla. */
+    /* El menu cerrado queda fuera de la pantalla y no debe agrandar la pagina. */
+    html, body { overflow-x: hidden; overflow-x: clip; }
+
+    /* Con backdrop-filter el encabezado se convierte en el contenedor del
+       menu fijo y lo achica a su propia altura. En movil se quita, y el
+       encabezado va por encima del velo para que el menu quede arriba. */
+    .cabecera {
+        backdrop-filter: none;
+        z-index: 60;
+    }
+
+    .navegacion.abierta {
+        transform: translateX(0);
+        visibility: visible;
+        box-shadow: -8px 0 32px rgba(0, 0, 0, .16);
+        transition-delay: 0s;
+    }
 
     .navegacion__enlace { padding: 12px; font-size: 1rem; }
 
@@ -267,7 +287,7 @@ body {
     box-shadow: var(--sombra-tarjeta);
     overflow: hidden;
     text-decoration: none;
-    color: inherit;
+    color: var(--color-tarjeta-texto, var(--color-texto));
     transition: transform var(--transicion), box-shadow var(--transicion);
 }
 
@@ -335,11 +355,11 @@ body {
 }
 
 .producto__categoria {
-    font-size: .72rem;
+    font-size: .75rem;
     font-weight: 650;
     letter-spacing: .05em;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--color-texto) 52%, transparent);
+    color: color-mix(in srgb, var(--color-tarjeta-texto, var(--color-texto)) 78%, transparent);
 }
 
 .producto__nombre {
@@ -425,7 +445,7 @@ body {
     line-height: 1.25;
 }
 
-.categoria__cantidad { font-size: .78rem; opacity: .78; }
+.categoria__cantidad { display: block; margin-top: 2px; font-size: .78rem; opacity: .78; }
 
 
 /* =====================================================

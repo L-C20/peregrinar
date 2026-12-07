@@ -250,6 +250,7 @@ function aparienciaEditable(fila) {
         color_boton: fila.color_boton,
         color_boton_texto: fila.color_boton_texto,
         color_enlace: fila.color_enlace,
+        color_tarjeta_texto: fila.color_tarjeta_texto,
 
         fuente_principal: fila.fuente_principal,
         fuente_titulos: fila.fuente_titulos,

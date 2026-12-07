@@ -51,7 +51,8 @@ function armarApariencia(fila) {
             texto: fila.color_texto,
             boton: fila.color_boton,
             boton_texto: fila.color_boton_texto,
-            enlace: fila.color_enlace
+            enlace: fila.color_enlace,
+            tarjeta_texto: fila.color_tarjeta_texto
         },
 
         tipografia: {

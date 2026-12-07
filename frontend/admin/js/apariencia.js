@@ -45,7 +45,8 @@
             titulo: "La base",
             colores: [
                 { clave: "color_fondo", nombre: "Fondo de la tienda" },
-                { clave: "color_texto", nombre: "Texto" }
+                { clave: "color_texto", nombre: "Texto" },
+                { clave: "color_tarjeta_texto", nombre: "Texto de los productos" }
             ]
         },
         {
@@ -196,6 +197,10 @@
 
         if (contraste(valores.color_enlace, valores.color_fondo) < 4.5) {
             problemas.push("los enlaces");
+        }
+
+        if (contraste(valores.color_tarjeta_texto, valores.color_fondo) < 4.5) {
+            problemas.push("el texto de los productos");
         }
 
         return problemas;
@@ -507,6 +512,9 @@
 
     function aplicarPaleta(item) {
         Object.assign(valores, item.colores);
+
+        // El texto de los productos sigue al texto general de la combinación.
+        valores.color_tarjeta_texto = item.colores.color_texto;
 
         // Los cuadritos de color no se enteran solos.
         for (const [clave, control] of Object.entries(nodos.colores)) {

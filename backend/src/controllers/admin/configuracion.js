@@ -265,6 +265,9 @@ async function guardarApariencia(req, res) {
         colorEnlace: color(req.body.color_enlace,
             "el color de los enlaces", actual.color_enlace),
 
+        colorTarjetaTexto: color(req.body.color_tarjeta_texto,
+            "el color del texto de los productos", actual.color_tarjeta_texto),
+
         fuentePrincipal: validar.opcion(req.body.fuente_principal, FUENTES, {
             campo: "la tipografía del texto", porDefecto: actual.fuente_principal
         }),

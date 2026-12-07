@@ -22,7 +22,7 @@ const { consulta, filas, fila, consultaEn } = require("./base");
 const CAMPOS_APARIENCIA = `
     nombre_tienda, descripcion_tienda, logo, favicon,
     color_principal, color_secundario, color_fondo, color_texto,
-    color_boton, color_boton_texto, color_enlace,
+    color_boton, color_boton_texto, color_enlace, color_tarjeta_texto,
     fuente_principal, fuente_titulos, tamano_titulos, peso_titulos,
     estilo_botones, estilo_tarjetas,
     texto_bienvenida, texto_subtitulo, texto_boton_principal,
@@ -83,32 +83,33 @@ function guardarIdentidad(tenantId, {
 // escribir solo estas columnas deja intacta la identidad.
 function guardarApariencia(tenantId, {
     colorPrincipal, colorSecundario, colorFondo, colorTexto,
-    colorBoton, colorBotonTexto, colorEnlace,
+    colorBoton, colorBotonTexto, colorEnlace, colorTarjetaTexto,
     fuentePrincipal, fuenteTitulos, tamanoTitulos, pesoTitulos,
     estiloBotones, estiloTarjetas
 }) {
     return fila(tenantId,
         `UPDATE configuracion_apariencia SET
-             color_principal   = $2,
-             color_secundario  = $3,
-             color_fondo       = $4,
-             color_texto       = $5,
-             color_boton       = $6,
-             color_boton_texto = $7,
-             color_enlace      = $8,
-             fuente_principal  = $9,
-             fuente_titulos    = $10,
-             tamano_titulos    = $11,
-             peso_titulos      = $12,
-             estilo_botones    = $13,
-             estilo_tarjetas   = $14
+             color_principal      = $2,
+             color_secundario     = $3,
+             color_fondo          = $4,
+             color_texto          = $5,
+             color_boton          = $6,
+             color_boton_texto    = $7,
+             color_enlace         = $8,
+             fuente_principal     = $9,
+             fuente_titulos       = $10,
+             tamano_titulos       = $11,
+             peso_titulos         = $12,
+             estilo_botones       = $13,
+             estilo_tarjetas      = $14,
+             color_tarjeta_texto  = $15
          WHERE tenant_id = $1
          RETURNING ${CAMPOS_APARIENCIA}`,
         [
             colorPrincipal, colorSecundario, colorFondo, colorTexto,
             colorBoton, colorBotonTexto, colorEnlace,
             fuentePrincipal, fuenteTitulos, tamanoTitulos, pesoTitulos,
-            estiloBotones, estiloTarjetas
+            estiloBotones, estiloTarjetas, colorTarjetaTexto
         ]
     );
 }
@@ -133,6 +134,7 @@ function restablecerApariencia(tenantId) {
              color_boton       = DEFAULT,
              color_boton_texto = DEFAULT,
              color_enlace      = DEFAULT,
+             color_tarjeta_texto = DEFAULT,
              fuente_principal  = DEFAULT,
              fuente_titulos    = DEFAULT,
              tamano_titulos    = DEFAULT,

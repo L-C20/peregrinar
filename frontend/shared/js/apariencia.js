@@ -134,6 +134,7 @@ window.EP = window.EP || {};
                 secundario: campos.color_secundario,
                 fondo: campos.color_fondo,
                 texto: campos.color_texto,
+                tarjeta_texto: campos.color_tarjeta_texto,
                 boton: campos.color_boton,
                 boton_texto: campos.color_boton_texto,
                 enlace: campos.color_enlace
@@ -177,6 +178,11 @@ window.EP = window.EP || {};
         estilo.setProperty("--color-boton", c.boton);
         estilo.setProperty("--color-boton-texto", c.boton_texto);
         estilo.setProperty("--color-enlace", c.enlace);
+
+        // Si falta (respuesta anterior a este campo), las tarjetas usan el texto general.
+        if (c.tarjeta_texto) {
+            estilo.setProperty("--color-tarjeta-texto", c.tarjeta_texto);
+        }
 
         // La superficie de las tarjetas se calcula a partir del
         // fondo para que no desentone si el cliente elige un
