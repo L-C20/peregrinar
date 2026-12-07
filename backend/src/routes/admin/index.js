@@ -257,6 +257,14 @@ router.put("/configuracion/apariencia",
 router.post("/configuracion/apariencia/restablecer",
     editarConfiguracion, configuracion.restablecerApariencia);
 
+router.put("/configuracion/apariencia/fondo-portada",
+    editarConfiguracion,
+    subirCampos([{ name: "imagen", maxCount: 1 }]),
+    configuracion.subirFondoPortada);
+
+router.delete("/configuracion/apariencia/fondo-portada",
+    editarConfiguracion, configuracion.quitarFondoPortada);
+
 router.put("/configuracion/contacto", editarConfiguracion, configuracion.guardarContacto);
 
 router.put("/configuracion/redes", editarConfiguracion, configuracion.guardarRedes);

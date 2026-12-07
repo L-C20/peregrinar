@@ -26,7 +26,7 @@ const CAMPOS_APARIENCIA = `
     fuente_principal, fuente_titulos, tamano_titulos, peso_titulos,
     estilo_botones, estilo_tarjetas,
     texto_bienvenida, texto_subtitulo, texto_boton_principal,
-    mensaje_destacado
+    mensaje_destacado, imagen_portada, tono_portada
 `;
 
 
@@ -150,6 +150,30 @@ function restablecerApariencia(tenantId) {
 // Borra la clave de una imagen de identidad. Se usa cuando el
 // cliente quita el logo o el favicon; el archivo en si lo borra
 // el controlador.
+// La imagen de fondo de la portada: la imagen y su tono van juntos.
+function guardarFondoPortada(tenantId, { imagen, tono }) {
+    return fila(tenantId,
+        `UPDATE configuracion_apariencia SET
+             imagen_portada = $2,
+             tono_portada   = $3
+         WHERE tenant_id = $1
+         RETURNING ${CAMPOS_APARIENCIA}`,
+        [imagen, tono]
+    );
+}
+
+
+function quitarFondoPortada(tenantId) {
+    return fila(tenantId,
+        `UPDATE configuracion_apariencia SET
+             imagen_portada = NULL,
+             tono_portada   = NULL
+         WHERE tenant_id = $1
+         RETURNING ${CAMPOS_APARIENCIA}`
+    );
+}
+
+
 function quitarImagenIdentidad(tenantId, columna) {
 
     if (!["logo", "favicon"].includes(columna)) {
@@ -410,6 +434,7 @@ async function pedidosConMedio(tenantId, tipo) {
 module.exports = {
 
     apariencia, guardarIdentidad, quitarImagenIdentidad,
+    guardarFondoPortada, quitarFondoPortada,
     guardarApariencia, restablecerApariencia,
 
     sitio, guardarSitio,

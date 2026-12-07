@@ -222,6 +222,70 @@ async function quitarImagen(req, res) {
 
 
 // =====================================================
+// PUT /api/admin/configuracion/apariencia/fondo-portada
+// Sube la imagen de fondo de la portada, con su tono.
+// =====================================================
+
+async function subirFondoPortada(req, res) {
+
+    const tenantId = tenantDe(req);
+
+    const tono = validar.opcion(req.body.tono_portada, ["claro", "oscuro"], {
+        campo: "el tono de la imagen"
+    });
+
+    const subidas = await guardarImagenes(req, "apariencia", {
+        entidad: "apariencia"
+    });
+
+    const imagen = archivoDe(subidas, "imagen");
+
+    if (!imagen) {
+        throw errores.solicitudInvalida("Elegí una imagen para el fondo");
+    }
+
+    const anterior = await repo.apariencia(tenantId);
+
+    const apariencia = await repo.guardarFondoPortada(tenantId, {
+        imagen: imagen.clave,
+        tono
+    });
+
+    if (anterior?.imagen_portada) {
+        await eliminarImagen(tenantId, anterior.imagen_portada);
+    }
+
+    return exito(res, {
+        apariencia: presentar.aparienciaEditable(apariencia),
+        mensaje: "La imagen de fondo de la portada se guardó"
+    });
+}
+
+
+// =====================================================
+// DELETE /api/admin/configuracion/apariencia/fondo-portada
+// =====================================================
+
+async function quitarFondoPortada(req, res) {
+
+    const tenantId = tenantDe(req);
+
+    const anterior = await repo.apariencia(tenantId);
+
+    const apariencia = await repo.quitarFondoPortada(tenantId);
+
+    if (anterior?.imagen_portada) {
+        await eliminarImagen(tenantId, anterior.imagen_portada);
+    }
+
+    return exito(res, {
+        apariencia: presentar.aparienciaEditable(apariencia),
+        mensaje: "Se quitó la imagen de fondo de la portada"
+    });
+}
+
+
+// =====================================================
 // PUT /api/admin/configuracion/apariencia
 //
 // Colores, tipografias y estilo. NO toca el nombre, el logo ni
@@ -610,6 +674,7 @@ module.exports = {
     leer,
     guardarIdentidad, quitarImagen,
     guardarApariencia, restablecerApariencia,
+    subirFondoPortada, quitarFondoPortada,
     guardarContacto,
     guardarRedes,
     guardarSitio,

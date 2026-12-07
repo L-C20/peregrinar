@@ -226,6 +226,27 @@ body {
 
 .portada__acciones { display: flex; gap: var(--espacio-3); flex-wrap: wrap; }
 
+/* Con imagen de fondo: el texto sigue el tono de la imagen. */
+.portada--con-fondo { background-size: cover; background-position: center; }
+
+.portada--con-fondo .portada__titulo,
+.portada--con-fondo .portada__subtitulo {
+    color: #fff;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, .35);
+}
+
+.portada--con-fondo .ep-boton--secundario {
+    background: rgba(255, 255, 255, .92);
+    color: var(--color-texto);
+    border-color: transparent;
+}
+
+.portada--con-fondo.portada--sobre-claro .portada__titulo,
+.portada--con-fondo.portada--sobre-claro .portada__subtitulo {
+    color: #1a1a1a;
+    text-shadow: 0 1px 10px rgba(255, 255, 255, .5);
+}
+
 
 /* =====================================================
    SECCIONES

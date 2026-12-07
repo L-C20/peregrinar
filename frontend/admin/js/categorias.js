@@ -161,34 +161,7 @@
     // Corre en el navegador: la imagen no sale de la computadora.
     // -------------------------------------------------
 
-    async function tonoDeImagen(origen) {
-
-        const mapa = await createImageBitmap(origen);
-
-        const ancho = 48;
-        const alto = Math.max(1, Math.round(mapa.height * ancho / mapa.width));
-
-        const lienzo = document.createElement("canvas");
-        lienzo.width = ancho;
-        lienzo.height = alto;
-
-        const ctx = lienzo.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(mapa, 0, 0, ancho, alto);
-        mapa.close?.();
-
-        const desde = Math.floor(alto * 0.6);
-        const pixeles = ctx.getImageData(0, desde, ancho, alto - desde).data;
-
-        let suma = 0;
-        let cuenta = 0;
-
-        for (let i = 0; i < pixeles.length; i += 4) {
-            suma += (0.2126 * pixeles[i] + 0.7152 * pixeles[i + 1] + 0.0722 * pixeles[i + 2]) / 255;
-            cuenta++;
-        }
-
-        return suma / cuenta > 0.6 ? "claro" : "oscuro";
-    }
+    const tonoDeImagen = EP.tonoImagen.deImagen;
 
 
     // Las categorias con imagen anterior a este dato lo reciben una vez.

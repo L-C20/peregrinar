@@ -416,8 +416,111 @@
                         opciones: TARJETAS
                     })
                 ])
+            ]),
+
+            tarjetaFondoPortada()
+        ]);
+    }
+
+
+    // =================================================
+    // FONDO DE LA PORTADA
+    //
+    // La imagen se sube y se quita al instante, sin pasar por
+    // Guardar: es un archivo, no un color. Al subirla se mide si
+    // es clara u oscura para elegir el color del texto.
+    // =================================================
+
+    function tarjetaFondoPortada() {
+
+        const url = valores.imagen_portada_url;
+
+        return crear("div", { clase: "tarjeta", estilo: "margin-top:16px" }, [
+            crear("div", { clase: "tarjeta__encabezado" }, [
+                crear("h3", { clase: "tarjeta__titulo", texto: "Fondo de la portada" })
+            ]),
+            crear("div", { clase: "tarjeta__cuerpo" }, [
+
+                crear("span", {
+                    clase: "campo__pista",
+                    texto: "Una imagen detrás del texto de bienvenida. Si es clara, " +
+                           "el texto pasa a oscuro. Sin imagen, la portada queda como siempre."
+                }),
+
+                url
+                    ? crear("img", {
+                        src: url,
+                        alt: "",
+                        estilo: "width:100%;max-height:160px;object-fit:cover;" +
+                                "border-radius:10px;margin-top:10px"
+                    })
+                    : null,
+
+                crear("div", { estilo: "display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" }, [
+                    crear("label", { clase: "boton boton--suave", for: "archivoFondoPortada" },
+                        [url ? "Cambiar imagen" : "Elegir imagen"]),
+                    crear("input", {
+                        id: "archivoFondoPortada", type: "file", accept: "image/*",
+                        hidden: true,
+                        onChange: (evento) => {
+                            const archivo = evento.target.files[0];
+                            if (archivo) subirFondoPortada(archivo);
+                            evento.target.value = "";
+                        }
+                    }),
+                    url && crear("button", {
+                        clase: "boton boton--suave", type: "button",
+                        onClick: () => quitarFondoPortada()
+                    }, ["Quitar imagen"])
+                ])
             ])
         ]);
+    }
+
+
+    function aplicarFondoPortada(apariencia) {
+        for (const clave of ["imagen_portada_url", "tono_portada"]) {
+            valores[clave] = apariencia[clave] ?? null;
+            guardados[clave] = valores[clave];
+        }
+        dibujarControles();
+        refrescar();
+    }
+
+
+    async function subirFondoPortada(archivo) {
+        try {
+            const tono = await EP.tonoImagen.deImagen(archivo);
+
+            const datos = new FormData();
+            datos.append("imagen", archivo);
+            datos.append("tono_portada", tono);
+
+            const respuesta = await EP.api.put(
+                "/api/admin/configuracion/apariencia/fondo-portada", datos
+            );
+
+            aplicarFondoPortada(respuesta.apariencia);
+            EP.notificar.exito(respuesta.mensaje);
+
+        } catch (error) {
+            EP.notificar.error(error.message);
+        }
+    }
+
+
+    async function quitarFondoPortada() {
+        try {
+            const respuesta = await EP.api.eliminar(
+                "/api/admin/configuracion/apariencia/fondo-portada"
+            );
+
+            aplicarFondoPortada(respuesta.apariencia);
+            EP.notificar.exito(respuesta.mensaje);
+
+        } catch (error) {
+            EP.notificar.error(error.message);
+        }
     }
 
 

@@ -46,7 +46,23 @@
 
         // ---------- BIENVENIDA ----------
 
-        const portada = crear("section", { clase: "portada" }, [
+        // Con imagen de fondo: un velo para que el texto se lea. El velo
+        // es claro si la imagen es clara, y el texto se oscurece con el.
+        const fondo = config.apariencia?.fondo_portada;
+
+        const clases = ["portada"];
+        if (fondo) clases.push("portada--con-fondo");
+        if (fondo?.tono === "claro") clases.push("portada--sobre-claro");
+
+        const estiloFondo = fondo
+            ? {
+                style: `background-image: ${fondo.tono === "claro"
+                    ? "linear-gradient(rgba(255,255,255,.4), rgba(255,255,255,.4))"
+                    : "linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45))"}, url("${fondo.url.replace(/"/g, "%22")}")`
+              }
+            : {};
+
+        const portada = crear("section", { clase: clases.join(" "), ...estiloFondo }, [
             crear("div", { clase: "contenedor" }, [
                 crear("div", { clase: "portada__texto" }, [
 
