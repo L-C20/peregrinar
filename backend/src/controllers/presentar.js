@@ -101,7 +101,8 @@ function categoria(fila, { admin = false } = {}) {
         nombre: fila.nombre,
         slug: fila.slug,
         descripcion: fila.descripcion,
-        imagen_url: storage.url(fila.imagen)
+        imagen_url: storage.url(fila.imagen),
+        tono_imagen: fila.tono_imagen ?? null
     };
 
     if (fila.productos !== undefined) {

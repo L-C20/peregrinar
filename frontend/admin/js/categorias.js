@@ -153,10 +153,79 @@
     }
 
 
+    // -------------------------------------------------
+    // TONO DE LA IMAGEN
+    //
+    // Mira solo la franja de abajo, donde va el nombre de la
+    // categoria. Si esa zona es clara, la tienda pone la letra oscura.
+    // Corre en el navegador: la imagen no sale de la computadora.
+    // -------------------------------------------------
+
+    async function tonoDeImagen(origen) {
+
+        const mapa = await createImageBitmap(origen);
+
+        const ancho = 48;
+        const alto = Math.max(1, Math.round(mapa.height * ancho / mapa.width));
+
+        const lienzo = document.createElement("canvas");
+        lienzo.width = ancho;
+        lienzo.height = alto;
+
+        const ctx = lienzo.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(mapa, 0, 0, ancho, alto);
+        mapa.close?.();
+
+        const desde = Math.floor(alto * 0.6);
+        const pixeles = ctx.getImageData(0, desde, ancho, alto - desde).data;
+
+        let suma = 0;
+        let cuenta = 0;
+
+        for (let i = 0; i < pixeles.length; i += 4) {
+            suma += (0.2126 * pixeles[i] + 0.7152 * pixeles[i + 1] + 0.0722 * pixeles[i + 2]) / 255;
+            cuenta++;
+        }
+
+        return suma / cuenta > 0.6 ? "claro" : "oscuro";
+    }
+
+
+    // Las categorias con imagen anterior a este dato lo reciben una vez.
+    // Devuelve true si cambio algo, para volver a cargar la lista.
+    async function completarTonos() {
+
+        let cambio = false;
+
+        for (const c of categorias) {
+
+            if (!c.imagen_url || c.tono_imagen) continue;
+
+            try {
+                const imagen = await (await fetch(c.imagen_url)).blob();
+                const datos = new FormData();
+                datos.append("nombre", c.nombre);
+                datos.append("descripcion", c.descripcion || "");
+                datos.append("activo", c.activo);
+                datos.append("tono_imagen", await tonoDeImagen(imagen));
+                await EP.api.put(`/api/admin/categorias/${c.id}`, datos);
+                cambio = true;
+
+            } catch {
+                // Imagen de otro origen o sin permiso de lectura: queda sin dato.
+            }
+        }
+
+        return cambio;
+    }
+
+
     async function cargar() {
         try {
             categorias = await EP.api.get("/api/admin/categorias");
             dibujar();
+
+            completarTonos().then(cambio => { if (cambio) cargar(); });
 
         } catch (error) {
             reemplazar(lista, crear("div", { clase: "vacio" }, [
@@ -227,6 +296,7 @@
         const vista = crear("div", { clase: "imagenes" });
 
         let elegida = null;
+        let tonoListo = Promise.resolve(null);
 
         function dibujarImagen() {
 
@@ -253,7 +323,11 @@
         }
 
         archivo.addEventListener("change", () => {
-            if (archivo.files[0]) { elegida = archivo.files[0]; dibujarImagen(); }
+            if (archivo.files[0]) {
+                elegida = archivo.files[0];
+                tonoListo = tonoDeImagen(elegida).catch(() => null);
+                dibujarImagen();
+            }
         });
 
         dibujarImagen();
@@ -320,7 +394,10 @@
                 datos.append("nombre", nombre.value.trim());
                 datos.append("descripcion", descripcion.value.trim());
                 datos.append("activo", activo.checked);
-                if (elegida) datos.append("imagen", elegida);
+                if (elegida) {
+                    datos.append("imagen", elegida);
+                    datos.append("tono_imagen", (await tonoListo) || "");
+                }
 
                 const respuesta = categoria
                     ? await EP.api.put(`/api/admin/categorias/${categoria.id}`, datos)

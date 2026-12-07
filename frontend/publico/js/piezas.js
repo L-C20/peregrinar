@@ -142,8 +142,12 @@ window.EP = window.EP || {};
 
     function tarjetaCategoria(categoria) {
 
+        // Con imagen clara, la letra va oscura. Sin dato o imagen oscura, blanca.
+        const claseTono = categoria.imagen_url && categoria.tono_imagen === "claro"
+            ? " categoria--sobre-claro" : "";
+
         return crear("a", {
-            clase: "categoria",
+            clase: "categoria" + claseTono,
             href: `/catalogo?categoria=${encodeURIComponent(categoria.slug)}`
         }, [
 

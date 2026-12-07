@@ -34,7 +34,12 @@ function leerDatos(req) {
         slugPedido: validar.texto(req.body.slug, {
             campo: "la dirección web", max: 80
         }),
-        activo: validar.booleano(req.body.activo, true)
+        activo: validar.booleano(req.body.activo, true),
+
+        // Lo calcula el navegador al subir la imagen. Vacio = sin dato.
+        tonoImagen: validar.opcion(req.body.tono_imagen, ["claro", "oscuro"], {
+            campo: "el tono de la imagen"
+        })
     };
 }
 
@@ -71,6 +76,7 @@ async function crear(req, res) {
         slug,
         descripcion: datos.descripcion,
         imagen: subida ? subida.clave : null,
+        tonoImagen: subida ? datos.tonoImagen : null,
         activo: datos.activo
     });
 
@@ -114,6 +120,8 @@ async function actualizar(req, res) {
         slug,
         descripcion: datos.descripcion,
         imagen: subida ? subida.clave : null,
+        // Sin imagen nueva, el tono que ya tenia se conserva.
+        tonoImagen: subida ? datos.tonoImagen : actual.tono_imagen,
         activo: datos.activo
     });
 

@@ -435,6 +435,16 @@ body {
     text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
 }
 
+/* Imagen clara: letra oscura y velo claro para que se lea. */
+.categoria--sobre-claro .categoria__fondo ~ .categoria__velo {
+    background: linear-gradient(transparent 35%, rgba(255, 255, 255, .7));
+}
+
+.categoria--sobre-claro .categoria__fondo ~ .categoria__texto {
+    color: #1a1a1a;
+    text-shadow: 0 1px 4px rgba(255, 255, 255, .6);
+}
+
 .categoria__fondo ~ .categoria__velo {
     position: absolute;
     inset: 0;

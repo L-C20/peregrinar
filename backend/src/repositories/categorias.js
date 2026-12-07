@@ -10,7 +10,7 @@ const slugs = require("../utils/slug");
 
 
 const CAMPOS = `
-    id, tenant_id, nombre, slug, descripcion, imagen,
+    id, tenant_id, nombre, slug, descripcion, imagen, tono_imagen,
     orden, activo, created_at, updated_at
 `;
 
@@ -46,7 +46,7 @@ function generarSlug(tenantId, base, exceptoId = null) {
 // a la venta tiene cada una para poder ocultar las vacias.
 function listarPublicas(tenantId) {
     return filas(tenantId,
-        `SELECT c.id, c.nombre, c.slug, c.descripcion, c.imagen, c.orden,
+        `SELECT c.id, c.nombre, c.slug, c.descripcion, c.imagen, c.tono_imagen, c.orden,
                 (SELECT count(*)
                    FROM productos p
                   WHERE p.tenant_id = c.tenant_id
@@ -62,7 +62,7 @@ function listarPublicas(tenantId) {
 // Para el panel: todas, activas o no, con el total de productos.
 function listar(tenantId) {
     return filas(tenantId,
-        `SELECT c.id, c.nombre, c.slug, c.descripcion, c.imagen,
+        `SELECT c.id, c.nombre, c.slug, c.descripcion, c.imagen, c.tono_imagen,
                 c.orden, c.activo, c.created_at, c.updated_at,
                 (SELECT count(*)
                    FROM productos p
@@ -106,7 +106,7 @@ function contarProductos(tenantId, id) {
 // ESCRITURA
 // -----------------------------------------------------
 
-async function crear(tenantId, { nombre, slug, descripcion, imagen, orden, activo }) {
+async function crear(tenantId, { nombre, slug, descripcion, imagen, tonoImagen, orden, activo }) {
 
     // Va al final de la lista si no se indica posicion.
     const siguiente = orden ?? await contar(tenantId,
@@ -116,25 +116,28 @@ async function crear(tenantId, { nombre, slug, descripcion, imagen, orden, activ
 
     return fila(tenantId,
         `INSERT INTO categorias
-             (tenant_id, nombre, slug, descripcion, imagen, orden, activo)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+             (tenant_id, nombre, slug, descripcion, imagen, tono_imagen, orden, activo)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING ${CAMPOS}`,
-        [nombre, slug, descripcion, imagen, siguiente, activo]
+        [nombre, slug, descripcion, imagen, tonoImagen ?? null, siguiente, activo]
     );
 }
 
 
-function actualizar(tenantId, id, { nombre, slug, descripcion, imagen, activo }) {
+// El tono va con la imagen: si se sube una nueva, llega su tono;
+// si no, el controlador manda el que ya tenia.
+function actualizar(tenantId, id, { nombre, slug, descripcion, imagen, tonoImagen, activo }) {
     return fila(tenantId,
         `UPDATE categorias SET
              nombre      = $3,
              slug        = $4,
              descripcion = $5,
              imagen      = COALESCE($6, imagen),
+             tono_imagen = $8,
              activo      = $7
          WHERE tenant_id = $1 AND id = $2
          RETURNING ${CAMPOS}`,
-        [id, nombre, slug, descripcion, imagen, activo]
+        [id, nombre, slug, descripcion, imagen, activo, tonoImagen ?? null]
     );
 }
 
