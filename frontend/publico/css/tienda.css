@@ -129,6 +129,15 @@ body {
 
 .icono-boton svg { width: 21px; height: 21px; }
 
+/* Un ícono dentro de un botón tiene el tamaño de la letra, no
+   el del lienzo del navegador (sin esto el SVG de WhatsApp se
+   estira a 300px). */
+.ep-boton svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+}
+
 .abrir-menu { display: none; }
 
 
