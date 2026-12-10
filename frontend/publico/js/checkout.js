@@ -215,6 +215,14 @@
                 const respuesta = await EP.api.post("/api/public/pedidos", cuerpo,
                                                     { redirigirEn401: false });
                 EP.carrito.vaciar();
+
+                // Con Mercado Pago el cliente paga antes de ver la
+                // confirmación: vuelve a la tienda por /pedido.
+                if (respuesta.pedido.pago_url) {
+                    window.location.href = respuesta.pedido.pago_url;
+                    return;
+                }
+
                 confirmacion(respuesta);
 
             } catch (error) {

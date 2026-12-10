@@ -224,8 +224,9 @@ async function desconectar(tenantId) {
 }
 
 
-// Para el cobro (etapa siguiente): token en claro de la tienda,
-// solo en memoria, nunca en una respuesta.
+// Token en claro de la tienda para cobrar. Solo en memoria, nunca
+// en una respuesta. Si el token está por vencer, se renueva antes:
+// así un cobro no falla meses después de conectar la cuenta.
 async function accessTokenDe(tenantId) {
 
     const fila = await conexiones.cifrada(tenantId);
@@ -236,7 +237,54 @@ async function accessTokenDe(tenantId) {
         );
     }
 
+    const venceEn = fila.expira_en ? new Date(fila.expira_en).getTime() : null;
+    const vencePronto = venceEn !== null && venceEn - Date.now() < 24 * 60 * 60 * 1000;
+
+    if (vencePronto && fila.refresh_token_cifrado) {
+        return renovar(tenantId, descifrar(fila.refresh_token_cifrado));
+    }
+
     return descifrar(fila.access_token_cifrado);
+}
+
+
+async function renovar(tenantId, refreshToken) {
+
+    verificarConfigurado();
+
+    const cuerpo = new URLSearchParams({
+        client_id: config.mercadopagoOAuth.clientId,
+        client_secret: config.mercadopagoOAuth.clientSecret,
+        grant_type: "refresh_token",
+        refresh_token: refreshToken
+    });
+
+    const respuesta = await fetch(TOKEN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: cuerpo
+    });
+
+    const datos = await respuesta.json().catch(() => ({}));
+
+    if (!respuesta.ok || !datos.access_token) {
+        throw new ErrorApp(
+            "Mercado Pago no renovó la conexión. Volvé a conectar la cuenta",
+            502
+        );
+    }
+
+    await conexiones.guardar(tenantId, {
+        mpUserId: String(datos.user_id),
+        publicKey: datos.public_key || null,
+        accessTokenCifrado: cifrar(datos.access_token),
+        refreshTokenCifrado: cifrar(datos.refresh_token || refreshToken),
+        expiraEn: datos.expires_in
+            ? new Date(Date.now() + datos.expires_in * 1000)
+            : null
+    });
+
+    return datos.access_token;
 }
 
 

@@ -198,6 +198,85 @@ async function conteoPorEstado(tenantId) {
 }
 
 
+// -----------------------------------------------------
+// COBRO CON MERCADO PAGO
+// -----------------------------------------------------
+
+function registrarPago(tenantId, id, { pagoEstado, pagoMpId = null, preferenciaMpId = null }) {
+    return fila(tenantId,
+        `UPDATE pedidos SET
+             pago_estado       = $3,
+             pago_mp_id        = COALESCE($4, pago_mp_id),
+             preferencia_mp_id = COALESCE($5, preferencia_mp_id)
+         WHERE tenant_id = $1 AND id = $2
+         RETURNING id, pago_estado`,
+        [id, pagoEstado, pagoMpId, preferenciaMpId]
+    );
+}
+
+
+// Pasa a confirmado solo si estaba pendiente: un aviso repetido
+// de Mercado Pago no vuelve a tocar el pedido.
+async function confirmarPorPago(tenantId, id) {
+
+    const cambiado = await fila(tenantId,
+        `UPDATE pedidos SET estado = 'confirmado'
+         WHERE tenant_id = $1 AND id = $2 AND estado = 'pendiente'
+         RETURNING id`,
+        [id]
+    );
+
+    if (!cambiado) return false;
+
+    await consulta(tenantId,
+        `INSERT INTO pedido_historial (tenant_id, pedido_id, estado, nota)
+         VALUES ($1, $2, 'confirmado', 'Pago aprobado en Mercado Pago')`,
+        [id]
+    );
+
+    return true;
+}
+
+
+// Lo que ve el cliente al volver de Mercado Pago. Sin datos
+// internos ni de otros clientes.
+async function publicoPorId(tenantId, id) {
+
+    const pedido = await fila(tenantId,
+        `SELECT p.numero, p.estado, p.pago_estado, p.total,
+                mp.nombre AS metodo_pago_nombre
+         FROM pedidos p
+         LEFT JOIN medios_pago mp
+           ON mp.tenant_id = p.tenant_id AND mp.tipo = p.metodo_pago
+         WHERE p.tenant_id = $1 AND p.id = $2`,
+        [id]
+    );
+
+    if (!pedido) return null;
+
+    const items = await filas(tenantId,
+        `SELECT nombre_producto, cantidad, subtotal
+         FROM pedido_items
+         WHERE tenant_id = $1 AND pedido_id = $2
+         ORDER BY created_at`,
+        [id]
+    );
+
+    return {
+        numero: pedido.numero,
+        estado: pedido.estado,
+        pago_estado: pedido.pago_estado,
+        total: Number(pedido.total),
+        metodo_pago: pedido.metodo_pago_nombre,
+        items: items.map(i => ({
+            nombre: i.nombre_producto,
+            cantidad: i.cantidad,
+            subtotal: Number(i.subtotal)
+        }))
+    };
+}
+
+
 module.exports = {
     ESTADOS,
     CERRADOS,
@@ -206,5 +285,8 @@ module.exports = {
     itemsDe,
     historialDe,
     cambiarEstado,
-    conteoPorEstado
+    conteoPorEstado,
+    registrarPago,
+    confirmarPorPago,
+    publicoPorId
 };

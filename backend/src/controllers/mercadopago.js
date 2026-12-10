@@ -14,6 +14,7 @@ const config = require("../config/env");
 const logger = require("../utils/logger");
 const tenants = require("../repositories/tenants");
 const mpOAuth = require("../services/mercadopagoOAuth");
+const cobros = require("../services/mercadopagoCobro");
 
 
 const PANEL = "/admin/configuracion.html";
@@ -68,4 +69,37 @@ async function callback(req, res) {
 }
 
 
-module.exports = { callback };
+// POST /api/mercadopago/webhook?tenant=...
+// Mercado Pago avisa cuando cambia un cobro. Solo nos interesan los
+// de tipo "payment"; el resto se confirma con 200 y se ignora.
+async function webhook(req, res) {
+
+    const tenantId = String(req.query.tenant || "");
+    const tipo = req.body?.type || req.query.type || req.query.topic;
+    const pagoId = req.body?.data?.id || req.query["data.id"] || req.query.id;
+
+    if (!cobros.UUID.test(tenantId) || tipo !== "payment" || !pagoId) {
+        return res.sendStatus(200);
+    }
+
+    try {
+        await cobros.procesarPago(tenantId, String(pagoId));
+        return res.sendStatus(200);
+
+    } catch (falla) {
+        // Un problema de configuración (por ejemplo, la tienda no tiene
+        // Mercado Pago conectado) no se arregla reintentando: se responde
+        // 200 para que Mercado Pago no insista.
+        if (falla.esErrorApp && falla.estado < 500) {
+            logger.aviso("Aviso de pago ignorado", { motivo: falla.message });
+            return res.sendStatus(200);
+        }
+
+        logger.error("Falló el aviso de pago de Mercado Pago", { mensaje: falla.message });
+        // Con 500, Mercado Pago vuelve a intentarlo más tarde.
+        return res.sendStatus(500);
+    }
+}
+
+
+module.exports = { callback, webhook };

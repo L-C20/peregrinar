@@ -15,4 +15,9 @@ const router = express.Router();
 
 router.get("/callback", mercadopago.callback);
 
+// Mercado Pago avisa aca cuando cambia un cobro. Va sin token: la
+// tienda se identifica por la URL (?tenant=) y el aviso se verifica
+// consultando el pago.
+router.post("/webhook", mercadopago.webhook);
+
 module.exports = router;

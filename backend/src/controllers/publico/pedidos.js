@@ -1,31 +1,77 @@
 // =====================================================
-// CONTROLADOR PUBLICO · CREAR UN PEDIDO
+// CONTROLADOR PUBLICO · PEDIDOS
 //
 // Es el único punto de la tienda que escribe en la base sin
 // que haya nadie autenticado. Por eso está detrás de un
 // límite por IP y toda la validación vive en el servicio.
+//
+// Si el cliente eligió Mercado Pago, el pedido vuelve con el
+// link de pago: el frontend lo lleva a pagar.
 // =====================================================
 
-const { creado } = require("../../utils/respuesta");
-const { moduloActivo } = require("../../middleware/modulo");
+const { creado, exito } = require("../../utils/respuesta");
+const { errores } = require("../../utils/errores");
+const validar = require("../../utils/validar");
 const servicio = require("../../services/pedidos");
+const cobros = require("../../services/mercadopagoCobro");
+const pedidosRepo = require("../../repositories/pedidos");
+const configuracion = require("../../repositories/configuracion");
 
 
 async function crear(req, res) {
 
-    const pedido = await servicio.crearPedido(req.tenant.id, req.body);
+    const tenantId = req.tenant.id;
+
+    const pedido = await servicio.crearPedido(tenantId, req.body);
 
     // El límite por IP cuenta pedidos creados, no intentos: si
     // contara los intentos, quien se equivoca al escribir su email
     // unas cuantas veces quedaría bloqueado sin motivo.
     req.registrarUso?.();
 
+    let pago = null;
+
+    if (pedido.metodo_tipo === "mercadopago") {
+        const sitio = await configuracion.sitio(tenantId);
+
+        pago = await cobros.iniciarPago(tenantId, {
+            id: pedido.id,
+            numero: pedido.numero,
+            total: pedido.total,
+            items: pedido.items,
+            moneda: sitio?.moneda || "ARS",
+            comprador: { nombre: pedido.cliente.nombre, email: pedido.cliente.email }
+        });
+    }
+
+    const mensaje = pago
+        ? `¡Listo! Tu pedido #${pedido.numero} quedó registrado. Te llevamos a Mercado Pago para pagarlo.`
+        : `¡Listo! Tu pedido #${pedido.numero} quedó registrado. Te vamos a contactar para confirmarlo.`;
+
     return creado(res, {
-        pedido,
-        mensaje: `¡Listo! Tu pedido #${pedido.numero} quedó registrado. ` +
-                 "Te vamos a contactar para confirmarlo."
+        pedido: { ...pedido, pago_url: pago?.url || null },
+        mensaje
     });
 }
 
 
-module.exports = { crear };
+// -----------------------------------------------------
+// GET /api/public/pedidos/:id
+// Para la página de vuelta desde Mercado Pago. El id es un UUID
+// que solo conoce quien hizo el pedido: por eso no usamos el
+// número, que es correlativo y se adivina.
+// -----------------------------------------------------
+
+async function consultar(req, res) {
+
+    const id = validar.uuid(req.params.id, { campo: "el pedido" });
+
+    const pedido = await pedidosRepo.publicoPorId(req.tenant.id, id);
+
+    if (!pedido) throw errores.noEncontrado("Ese pedido no existe");
+
+    return exito(res, pedido);
+}
+
+
+module.exports = { crear, consultar };

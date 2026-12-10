@@ -270,7 +270,9 @@ async function crearPedido(tenantId, cuerpo = {}) {
 
 
         return {
+            id: pedido.id,
             numero: pedido.numero,
+            metodo_tipo: metodoPago,
             estado: pedido.estado,
             total: Number(pedido.total),
             creado_en: pedido.created_at,

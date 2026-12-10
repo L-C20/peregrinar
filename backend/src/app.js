@@ -215,6 +215,7 @@ app.get("/p/:clave", pagina("pagina.html"));
 app.get("/preguntas-frecuentes", pagina("faq.html"));
 app.get("/contacto", pagina("contacto.html"));
 app.get("/carrito", pagina("carrito.html"));
+app.get("/pedido", pagina("pedido.html"));
 
 // Autenticación
 app.get("/login", (req, res) =>

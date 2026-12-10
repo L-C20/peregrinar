@@ -63,5 +63,7 @@ router.post("/pedidos",
         "o escribinos directamente."),
     pedidos.crear);
 
+router.get("/pedidos/:id", pedidos.consultar);
+
 
 module.exports = router;
