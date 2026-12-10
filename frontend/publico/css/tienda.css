@@ -1443,3 +1443,72 @@ textarea.campo-tienda__control { resize: vertical; min-height: 84px; }
 
 .tarjeta-info--mapa { padding: var(--espacio-3); grid-column: 1 / -1; }
 .tarjeta-info--mapa .mapa { aspect-ratio: 16 / 7; }
+
+
+/* ---------- PAGINA NOSOTROS (rediseño) ---------- */
+
+.nosotros__portada {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: clamp(260px, 42vh, 420px);
+    padding: clamp(56px, 9vw, 110px) var(--espacio-4);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-principal) 22%, var(--color-fondo)),
+        color-mix(in srgb, var(--color-secundario, var(--color-principal)) 14%, var(--color-fondo)));
+    background-size: cover;
+    background-position: center;
+    color: var(--color-texto);
+}
+
+.nosotros__portada--con-imagen { color: #fff; }
+
+.nosotros__portada--con-imagen .nosotros__titulo,
+.nosotros__portada--con-imagen .nosotros__subtitulo {
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .35);
+}
+
+.nosotros__titulo {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.1;
+    margin: 0 0 var(--espacio-3);
+}
+
+.nosotros__subtitulo {
+    font-size: 1.15rem;
+    margin: 0 auto;
+    max-width: 50ch;
+    opacity: .9;
+}
+
+.nosotros__cuerpo {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(40px, 6vw, 72px) var(--espacio-4) var(--espacio-8);
+}
+
+/* El primer párrafo funciona como introducción. */
+.nosotros__texto > p:first-child {
+    font-size: 1.2rem;
+    line-height: 1.7;
+}
+
+.nosotros__cierre {
+    margin-top: var(--espacio-8);
+    padding: var(--espacio-6) var(--espacio-4);
+    text-align: center;
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-tarjeta, 16px);
+}
+
+.nosotros__cierre-titulo { margin: 0 0 var(--espacio-4); font-size: 1.4rem; }
+
+.nosotros__acciones {
+    display: flex;
+    gap: var(--espacio-3);
+    justify-content: center;
+    flex-wrap: wrap;
+}

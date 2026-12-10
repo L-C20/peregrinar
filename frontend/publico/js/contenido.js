@@ -28,6 +28,42 @@
     // PAGINA DE TEXTO  ·  /p/:clave
     // =================================================
 
+    // Nosotros tiene su propio diseño: una portada con la imagen de la
+    // página, el texto en una columna cómoda y un cierre que invita a
+    // comprar o escribir. El texto sigue siendo el que carga la tienda.
+    function disenoNosotros(pagina) {
+
+        const cuerpo = crear("div", { clase: "texto-rico nosotros__texto" });
+        cuerpo.innerHTML = pagina.contenido || "";
+
+        const fondo = pagina.imagen_url
+            ? `linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)), url("${pagina.imagen_url.replace(/"/g, "%22")}")`
+            : null;
+
+        return crear("div", { clase: "nosotros" }, [
+            crear("header", {
+                clase: "nosotros__portada" + (fondo ? " nosotros__portada--con-imagen" : ""),
+                style: fondo ? `background-image: ${fondo}` : null
+            }, [
+                crear("h1", { clase: "nosotros__titulo", texto: pagina.titulo }),
+                pagina.subtitulo && crear("p", { clase: "nosotros__subtitulo", texto: pagina.subtitulo })
+            ]),
+
+            crear("div", { clase: "nosotros__cuerpo" }, [
+                cuerpo,
+
+                crear("div", { clase: "nosotros__cierre" }, [
+                    crear("h2", { clase: "nosotros__cierre-titulo", texto: "¿Te interesa lo que hacemos?" }),
+                    crear("div", { clase: "nosotros__acciones" }, [
+                        crear("a", { clase: "ep-boton ep-boton--primario", href: "/catalogo", texto: "Ver el catálogo" }),
+                        crear("a", { clase: "ep-boton ep-boton--secundario", href: "/contacto", texto: "Escribinos" })
+                    ])
+                ])
+            ])
+        ]);
+    }
+
+
     async function paginaDeTexto(config) {
 
         const clave = decodeURIComponent(
@@ -56,6 +92,11 @@
         }
 
         EP.tienda.aplicarSeo(config, { titulo: pagina.titulo });
+
+        if (pagina.clave === "nosotros") {
+            reemplazar(principal, disenoNosotros(pagina));
+            return;
+        }
 
         // El contenido es HTML simple escrito desde el panel por el
         // dueño de la tienda: es contenido propio, no de terceros.
