@@ -361,6 +361,7 @@ function mediosPago(tenantId) {
         `SELECT tipo, nombre, instrucciones
          FROM medios_pago
          WHERE tenant_id = $1 AND activo
+           AND (tipo <> 'mercadopago' OR EXISTS (SELECT 1 FROM tenant_mercadopago t WHERE t.tenant_id = medios_pago.tenant_id))
          ORDER BY orden, nombre`
     );
 }

@@ -83,27 +83,41 @@ async function consultar(req, res) {
 
 async function seguir(req, res) {
 
-    const numero = validar.numero(req.body?.numero, {
-        campo: "el número de pedido", requerido: true, min: 1, entero: true
-    });
+    const cuerpo = req.body || {};
 
-    const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+    const textoNumero = String(cuerpo.numero ?? "").trim();
+    const email = String(cuerpo.email ?? "").trim();
 
-    if (!email || email.length > 200 || !email.includes("@")) {
-        throw errores.solicitudInvalida("Ingresá el email con el que hiciste el pedido");
+    // Ningún dato es obligatorio por separado, pero tiene que venir
+    // al menos uno: sin ninguno no hay nada que buscar.
+    if (!textoNumero && !email) {
+        throw errores.solicitudInvalida("Ingresá el número de pedido o el email de la compra");
     }
 
-    const pedido = await pedidosRepo.publicoPorNumeroYEmail(req.tenant.id, numero, email);
+    const numero = textoNumero
+        ? validar.numero(textoNumero, {
+            campo: "el número de pedido", requerido: true, min: 1, entero: true
+        })
+        : null;
 
-    // Mismo mensaje si el número no existe o el email no coincide:
-    // así no se puede averiguar qué pedidos hay.
-    if (!pedido) {
-        throw errores.noEncontrado("No encontramos un pedido con esos datos");
+    if (email && (email.length > 200 || !email.includes("@"))) {
+        throw errores.solicitudInvalida("El email no parece válido");
+    }
+
+    const pedidos = await pedidosRepo.publicosPorNumeroOEmail(req.tenant.id, {
+        numero,
+        email: email || null
+    });
+
+    // Mismo mensaje si no hay coincidencias: así no se puede averiguar
+    // qué pedidos hay.
+    if (pedidos.length === 0) {
+        throw errores.noEncontrado("No encontramos pedidos con esos datos");
     }
 
     req.registrarUso?.();
 
-    return exito(res, pedido);
+    return exito(res, pedidos);
 }
 
 

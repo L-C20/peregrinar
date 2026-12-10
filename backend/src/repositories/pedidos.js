@@ -277,21 +277,29 @@ async function publicoPorId(tenantId, id) {
 }
 
 
-// Busca un pedido por número y email del cliente. Se piden los dos:
-// el número solo es correlativo y no alcanza para ver un pedido ajeno.
-async function publicoPorNumeroYEmail(tenantId, numero, email) {
+// Busca pedidos de la tienda. Cualquiera de los dos datos alcanza:
+// con el número trae ese pedido; con el email trae los últimos de
+// ese cliente. Con los dos, trae el pedido exacto.
+async function publicosPorNumeroOEmail(tenantId, { numero = null, email = null }) {
 
-    const encontrado = await fila(tenantId,
+    const ids = await filas(tenantId,
         `SELECT p.id
          FROM pedidos p
-         JOIN clientes c ON c.tenant_id = p.tenant_id AND c.id = p.cliente_id
-         WHERE p.tenant_id = $1 AND p.numero = $2 AND lower(c.email) = lower($3)`,
+         LEFT JOIN clientes c
+           ON c.tenant_id = p.tenant_id AND c.id = p.cliente_id
+         WHERE p.tenant_id = $1
+           AND ($2::integer IS NULL OR p.numero = $2)
+           AND ($3::text IS NULL OR lower(c.email) = lower($3))
+         ORDER BY p.numero DESC
+         LIMIT 10`,
         [numero, email]
     );
 
-    if (!encontrado) return null;
-
-    return publicoPorId(tenantId, encontrado.id);
+    const pedidos = [];
+    for (const { id } of ids) {
+        pedidos.push(await publicoPorId(tenantId, id));
+    }
+    return pedidos;
 }
 
 
@@ -307,5 +315,5 @@ module.exports = {
     registrarPago,
     confirmarPorPago,
     publicoPorId,
-    publicoPorNumeroYEmail
+    publicosPorNumeroOEmail
 };
