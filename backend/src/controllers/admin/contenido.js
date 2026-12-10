@@ -162,6 +162,12 @@ function leerPagina(req) {
         clavePedida: validar.texto(req.body.clave, {
             campo: "la dirección web", max: 80
         }),
+        // La imagen de la pagina se usa como fondo si la casilla esta
+        // marcada. La transparencia solo cuenta en ese caso.
+        fondoImagen: validar.booleano(req.body.fondo_imagen, false),
+        opacidadFondo: validar.numero(req.body.opacidad_fondo, {
+            campo: "la transparencia", min: 0, max: 100, entero: true, porDefecto: 100
+        }),
         activo: validar.booleano(req.body.activo, true)
     };
 }
@@ -190,6 +196,8 @@ async function crearPagina(req, res) {
         subtitulo: datos.subtitulo,
         contenido: datos.contenido,
         imagen: subida ? subida.clave : null,
+        fondoImagen: datos.fondoImagen,
+        opacidadFondo: datos.opacidadFondo,
         activo: datos.activo
     });
 
@@ -230,6 +238,8 @@ async function actualizarPagina(req, res) {
         subtitulo: datos.subtitulo,
         contenido: datos.contenido,
         imagen: subida ? subida.clave : null,
+        fondoImagen: datos.fondoImagen,
+        opacidadFondo: datos.opacidadFondo,
         activo: datos.activo
     });
 

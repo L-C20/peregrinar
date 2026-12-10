@@ -15,51 +15,87 @@
     const principal = document.querySelector("main");
 
 
-    function marco(titulo, subtitulo, cuerpo) {
-        return crear("div", { clase: "contenido-pagina" }, [
-            crear("h1", { clase: "contenido-pagina__titulo", texto: titulo }),
-            subtitulo && crear("p", { clase: "contenido-pagina__subtitulo", texto: subtitulo }),
-            cuerpo
-        ]);
-    }
-
-
     // =================================================
     // PAGINA DE TEXTO  ·  /p/:clave
     // =================================================
 
-    // Nosotros tiene su propio diseño: una portada con la imagen de la
-    // página, el texto en una columna cómoda y un cierre que invita a
-    // comprar o escribir. El texto sigue siendo el que carga la tienda.
-    function disenoNosotros(pagina) {
+    // Diseño común de las páginas de texto: una portada con el título,
+    // el texto en una columna cómoda y, en algunas páginas, un cierre
+    // con botones. La imagen de arriba (si la hay) va en la portada.
+    // Si la imagen de la página se usa como fondo, va detrás de todo
+    // con la transparencia que eligió el dueño en el panel.
 
+    const CIERRES = {
+        "nosotros": {
+            titulo: "¿Te interesa lo que hacemos?",
+            acciones: [
+                { texto: "Ver el catálogo", href: "/catalogo", primario: true },
+                { texto: "Escribinos", href: "/contacto" }
+            ]
+        },
+        "trabajos-personalizados": {
+            titulo: "¿Tenés algo en mente?",
+            acciones: [
+                { texto: "Pedir un presupuesto", href: "/contacto", primario: true },
+                { texto: "Ver el catálogo", href: "/catalogo" }
+            ]
+        }
+    };
+
+
+    function portada({ titulo, subtitulo, imagen }) {
+
+        const fondo = imagen
+            ? `linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)), url("${imagen.replace(/"/g, "%22")}")`
+            : null;
+
+        return crear("header", {
+            clase: "nosotros__portada" + (fondo ? " nosotros__portada--con-imagen" : ""),
+            style: fondo ? `background-image: ${fondo}` : null
+        }, [
+            crear("h1", { clase: "nosotros__titulo", texto: titulo }),
+            subtitulo && crear("p", { clase: "nosotros__subtitulo", texto: subtitulo })
+        ]);
+    }
+
+
+    function disenoPaginaTexto(pagina) {
+
+        // El contenido es HTML simple escrito desde el panel por el
+        // dueño de la tienda: es contenido propio, no de terceros.
         const cuerpo = crear("div", { clase: "texto-rico nosotros__texto" });
         cuerpo.innerHTML = pagina.contenido || "";
 
-        const fondo = pagina.imagen_url
-            ? `linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)), url("${pagina.imagen_url.replace(/"/g, "%22")}")`
-            : null;
+        const cierre = CIERRES[pagina.clave];
 
-        return crear("div", { clase: "nosotros" }, [
-            crear("header", {
-                clase: "nosotros__portada" + (fondo ? " nosotros__portada--con-imagen" : ""),
-                style: fondo ? `background-image: ${fondo}` : null
-            }, [
-                crear("h1", { clase: "nosotros__titulo", texto: pagina.titulo }),
-                pagina.subtitulo && crear("p", { clase: "nosotros__subtitulo", texto: pagina.subtitulo })
-            ]),
+        const diseno = crear("div", { clase: "nosotros" }, [
+            portada({ titulo: pagina.titulo, subtitulo: pagina.subtitulo, imagen: pagina.imagen_url }),
 
             crear("div", { clase: "nosotros__cuerpo" }, [
                 cuerpo,
 
-                crear("div", { clase: "nosotros__cierre" }, [
-                    crear("h2", { clase: "nosotros__cierre-titulo", texto: "¿Te interesa lo que hacemos?" }),
-                    crear("div", { clase: "nosotros__acciones" }, [
-                        crear("a", { clase: "ep-boton ep-boton--primario", href: "/catalogo", texto: "Ver el catálogo" }),
-                        crear("a", { clase: "ep-boton ep-boton--secundario", href: "/contacto", texto: "Escribinos" })
-                    ])
+                cierre && crear("div", { clase: "nosotros__cierre" }, [
+                    crear("h2", { clase: "nosotros__cierre-titulo", texto: cierre.titulo }),
+                    crear("div", { clase: "nosotros__acciones" }, cierre.acciones.map(accion =>
+                        crear("a", {
+                            clase: "ep-boton " + (accion.primario ? "ep-boton--primario" : "ep-boton--secundario"),
+                            href: accion.href,
+                            texto: accion.texto
+                        })
+                    ))
                 ])
             ])
+        ]);
+
+        if (!pagina.fondo_url) return diseno;
+
+        return crear("div", { clase: "pagina-con-fondo" }, [
+            crear("div", {
+                clase: "pagina-con-fondo__capa",
+                style: `opacity: ${(pagina.opacidad_fondo ?? 100) / 100}; ` +
+                       `background-image: url("${pagina.fondo_url.replace(/"/g, "%22")}")`
+            }),
+            diseno
         ]);
     }
 
@@ -93,24 +129,7 @@
 
         EP.tienda.aplicarSeo(config, { titulo: pagina.titulo });
 
-        if (pagina.clave === "nosotros") {
-            reemplazar(principal, disenoNosotros(pagina));
-            return;
-        }
-
-        // El contenido es HTML simple escrito desde el panel por el
-        // dueño de la tienda: es contenido propio, no de terceros.
-        const cuerpo = crear("div", { clase: "texto-rico" });
-        cuerpo.innerHTML = pagina.contenido || "";
-
-        reemplazar(principal, marco(pagina.titulo, pagina.subtitulo, crear("div", {}, [
-            pagina.imagen_url && crear("img", {
-                src: pagina.imagen_url,
-                alt: "",
-                estilo: "width:100%;border-radius:var(--radio-tarjeta);margin-bottom:32px"
-            }),
-            cuerpo
-        ])));
+        reemplazar(principal, disenoPaginaTexto(pagina));
     }
 
 
@@ -131,31 +150,36 @@
             return;
         }
 
+        // Misma portada que el resto de las páginas de texto, y cada
+        // pregunta como una tarjeta que se despliega al tocarla.
         if (lista.length === 0) {
-            reemplazar(principal, marco(
-                "Preguntas frecuentes", null,
-                EP.piezas.vacio({
-                    titulo: "Todavía no cargamos preguntas",
-                    texto: "Si tenés una duda, escribinos y te respondemos.",
-                    accion: crear("a", {
-                        clase: "ep-boton ep-boton--primario",
-                        href: "/contacto", texto: "Contactanos"
+            reemplazar(principal, crear("div", { clase: "nosotros" }, [
+                portada({ titulo: "Preguntas frecuentes" }),
+                crear("div", { clase: "nosotros__cuerpo" }, [
+                    EP.piezas.vacio({
+                        titulo: "Todavía no cargamos preguntas",
+                        texto: "Si tenés una duda, escribinos y te respondemos.",
+                        accion: crear("a", {
+                            clase: "ep-boton ep-boton--primario",
+                            href: "/contacto", texto: "Contactanos"
+                        })
                     })
-                })
-            ));
+                ])
+            ]));
             return;
         }
 
-        reemplazar(principal, marco(
-            "Preguntas frecuentes",
-            "Lo que más nos consultan.",
-            crear("div", {}, lista.map((item, indice) =>
-                crear("details", { clase: "pregunta", open: indice === 0 }, [
-                    crear("summary", { texto: item.pregunta }),
-                    crear("div", { clase: "pregunta__respuesta", texto: item.respuesta })
-                ])
-            ))
-        ));
+        reemplazar(principal, crear("div", { clase: "nosotros" }, [
+            portada({ titulo: "Preguntas frecuentes", subtitulo: "Lo que más nos consultan." }),
+            crear("div", { clase: "nosotros__cuerpo preguntas" },
+                lista.map((item, indice) =>
+                    crear("details", { clase: "pregunta", open: indice === 0 }, [
+                        crear("summary", { texto: item.pregunta }),
+                        crear("div", { clase: "pregunta__respuesta", texto: item.respuesta })
+                    ])
+                )
+            )
+        ]));
     }
 
 

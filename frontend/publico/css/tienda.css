@@ -1512,3 +1512,36 @@ textarea.campo-tienda__control { resize: vertical; min-height: 84px; }
     justify-content: center;
     flex-wrap: wrap;
 }
+
+
+/* ---------- PAGINAS DE TEXTO CON FONDO ---------- */
+
+/* La imagen de la página va detrás de todo, con la transparencia
+   que eligió el dueño. El texto queda en una tarjeta para leerse. */
+.pagina-con-fondo {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 100vh;
+}
+
+.pagina-con-fondo__capa {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+    pointer-events: none;
+}
+
+.pagina-con-fondo .nosotros__cuerpo {
+    background: color-mix(in srgb, var(--color-fondo) 88%, transparent);
+    border-radius: var(--radio-tarjeta, 16px);
+    margin: var(--espacio-6) auto;
+    padding-left: var(--espacio-6);
+    padding-right: var(--espacio-6);
+}
+
+/* Preguntas frecuentes: un poco más de aire entre tarjetas. */
+.preguntas { display: grid; gap: var(--espacio-3); }
+.preguntas .pregunta { margin-bottom: 0; }

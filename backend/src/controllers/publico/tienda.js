@@ -177,12 +177,19 @@ async function pagina(req, res) {
         throw errores.noEncontrado("Esa página no existe en esta tienda");
     }
 
+    // Si la imagen es el fondo, no se muestra arriba: viaja como
+    // fondo_url con su transparencia.
+    const url = storage.url(pagina.imagen);
+    const comoFondo = Boolean(pagina.fondo_imagen) && Boolean(url);
+
     return exito(res, {
         clave: pagina.clave,
         titulo: pagina.titulo,
         subtitulo: pagina.subtitulo,
         contenido: pagina.contenido,
-        imagen_url: storage.url(pagina.imagen)
+        imagen_url: comoFondo ? null : url,
+        fondo_url: comoFondo ? url : null,
+        opacidad_fondo: pagina.opacidad_fondo ?? 100
     });
 }
 

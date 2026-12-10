@@ -26,13 +26,14 @@ const slugs = require("../utils/slug");
 
 const CAMPOS_PAGINA = `
     id, clave, titulo, subtitulo, contenido, imagen,
+    fondo_imagen, opacidad_fondo,
     activo, created_at, updated_at
 `;
 
 
 function pagina(tenantId, clave) {
     return fila(tenantId,
-        `SELECT clave, titulo, subtitulo, contenido, imagen
+        `SELECT clave, titulo, subtitulo, contenido, imagen, fondo_imagen, opacidad_fondo
          FROM paginas_contenido
          WHERE tenant_id = $1 AND clave = $2 AND activo`,
         [clave]
@@ -91,18 +92,18 @@ function generarClave(tenantId, base, exceptoId = null) {
 }
 
 
-function crearPagina(tenantId, { clave, titulo, subtitulo, contenido, imagen, activo }) {
+function crearPagina(tenantId, { clave, titulo, subtitulo, contenido, imagen, fondoImagen, opacidadFondo, activo }) {
     return fila(tenantId,
         `INSERT INTO paginas_contenido
-             (tenant_id, clave, titulo, subtitulo, contenido, imagen, activo)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+             (tenant_id, clave, titulo, subtitulo, contenido, imagen, fondo_imagen, opacidad_fondo, activo)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          RETURNING ${CAMPOS_PAGINA}`,
-        [clave, titulo, subtitulo, contenido, imagen, activo]
+        [clave, titulo, subtitulo, contenido, imagen, fondoImagen, opacidadFondo, activo]
     );
 }
 
 
-function actualizarPagina(tenantId, id, { clave, titulo, subtitulo, contenido, imagen, activo }) {
+function actualizarPagina(tenantId, id, { clave, titulo, subtitulo, contenido, imagen, fondoImagen, opacidadFondo, activo }) {
     return fila(tenantId,
         `UPDATE paginas_contenido SET
              clave     = $3,
@@ -110,10 +111,12 @@ function actualizarPagina(tenantId, id, { clave, titulo, subtitulo, contenido, i
              subtitulo = $5,
              contenido = $6,
              imagen    = COALESCE($7, imagen),
-             activo    = $8
+             fondo_imagen   = $8,
+             opacidad_fondo = $9,
+             activo    = $10
          WHERE tenant_id = $1 AND id = $2
          RETURNING ${CAMPOS_PAGINA}`,
-        [id, clave, titulo, subtitulo, contenido, imagen, activo]
+        [id, clave, titulo, subtitulo, contenido, imagen, fondoImagen, opacidadFondo, activo]
     );
 }
 

@@ -491,6 +491,20 @@
 
         const imagen = selectorDeImagen(pagina?.imagen_url);
 
+        const fondoImagen = crear("input", {
+            type: "checkbox", id: "pFondoImagen",
+            checked: pagina ? Boolean(pagina.fondo_imagen) : false
+        });
+
+        const transparencia = crear("input", {
+            type: "range", id: "pTransparencia", min: 0, max: 100, step: 5,
+            value: pagina?.opacidad_fondo ?? 100,
+            estilo: "width:100%;margin-top:6px",
+            onInput: (evento) => {
+                document.getElementById("pTransparenciaValor").textContent = `${evento.target.value}%`;
+            }
+        });
+
         const editor = EP.editor({ valor: pagina?.contenido || "" });
 
 
@@ -532,6 +546,31 @@
                         texto: "Opcional. Se muestra arriba de todo el texto."
                     }),
                     ...imagen.nodos
+                ]),
+
+                crear("label", { clase: "interruptor" }, [
+                    fondoImagen,
+                    crear("span", { clase: "interruptor__pista" }),
+                    crear("span", { clase: "interruptor__texto" }, [
+                        "Usar la imagen como fondo de la página",
+                        crear("span", {
+                            clase: "interruptor__nota",
+                            texto: "El texto se lee encima de la imagen. Sin esta opción, la imagen va arriba."
+                        })
+                    ])
+                ]),
+
+                crear("div", { clase: "campo" }, [
+                    crear("label", { clase: "campo__etiqueta", for: "pTransparencia" }, [
+                        "Transparencia del fondo ",
+                        crear("strong", { id: "pTransparenciaValor", texto: `${transparencia.value}%` })
+                    ]),
+                    crear("span", {
+                        clase: "campo__pista",
+                        texto: "100% = la imagen se ve completa. Más bajo, se ve más suave. " +
+                               "Solo aplica si la usás como fondo."
+                    }),
+                    transparencia
                 ]),
 
                 crear("div", { clase: "campo" }, [
@@ -581,6 +620,9 @@
 
                 const elegida = imagen.archivo();
                 if (elegida) cuerpo.append("imagen", elegida);
+
+                cuerpo.append("fondo_imagen", fondoImagen.checked);
+                cuerpo.append("opacidad_fondo", transparencia.value);
 
                 await guardar(pagina, cuerpo, cajon);
             }

@@ -192,6 +192,8 @@ function paginaContenido(fila) {
         subtitulo: fila.subtitulo,
         contenido: fila.contenido,
         imagen_url: storage.url(fila.imagen),
+        fondo_imagen: fila.fondo_imagen,
+        opacidad_fondo: fila.opacidad_fondo,
 
         // La direccion final, para poder mostrarsela al cliente
         // y que sepa que enlace compartir.
