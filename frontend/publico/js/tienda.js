@@ -78,6 +78,7 @@ window.EP = window.EP || {};
         x: svg('<path d="m4 4 16 16M20 4 4 20"/>'),
         linkedin: svg('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.5v.01M12 17v-3.8a2.2 2.2 0 0 1 4.4 0V17"/>'),
         otra: svg('<circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/>'),
+        pedido: svg('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
         carrito: svg('<path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L20 8H6"/><circle cx="10" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
         caja: svg('<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>')
     };
@@ -245,6 +246,13 @@ window.EP = window.EP || {};
                             "aria-label": "Buscar productos"
                         }, [icono("buscar")]),
 
+                        crear("a", {
+                            clase: "icono-boton",
+                            href: "/seguimiento",
+                            title: "Seguir mi pedido",
+                            "aria-label": "Seguir mi pedido"
+                        }, [icono("pedido")]),
+
                         config.modulos.carrito && construirBotonCarrito(),
 
                         crear("button", {
@@ -343,9 +351,6 @@ window.EP = window.EP || {};
                             })]),
                             crear("li", {}, [crear("a", {
                                 clase: "pie__enlace", href: "/contacto", texto: "Contacto"
-                            })]),
-                            crear("li", {}, [crear("a", {
-                                clase: "pie__enlace", href: "/seguimiento", texto: "Seguir mi pedido"
                             })])
                         ])
                     ]),
