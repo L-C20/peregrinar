@@ -43,6 +43,12 @@
     };
 
 
+    // Hay tiendas que llaman a la página "personalizados" (como Editorial)
+    // y otras "trabajos-personalizados" (la plantilla nueva). Las dos
+    // reciben el mismo cierre.
+    CIERRES.personalizados = CIERRES["trabajos-personalizados"];
+
+
     function portada({ titulo, subtitulo, imagen }) {
 
         const fondo = imagen
