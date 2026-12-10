@@ -1337,3 +1337,109 @@ textarea.campo-tienda__control { resize: vertical; min-height: 84px; }
     gap: var(--espacio-3);
     flex-wrap: wrap;
 }
+
+
+/* ---------- PAGINA DE CONTACTO (rediseño) ---------- */
+
+.contacto-pagina { max-width: 1040px; }
+
+.contacto-cabecera {
+    text-align: center;
+    padding: clamp(28px, 5vw, 48px) var(--espacio-4);
+    margin-bottom: var(--espacio-6);
+    border-radius: var(--radio-tarjeta, 16px);
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--color-principal) 16%, var(--color-fondo)),
+        color-mix(in srgb, var(--color-secundario, var(--color-principal)) 10%, var(--color-fondo)));
+}
+
+.contacto-cabecera__titulo { font-size: clamp(1.9rem, 4.6vw, 2.8rem); margin: 0 0 var(--espacio-2); line-height: 1.1; }
+
+.contacto-cabecera__texto {
+    margin: 0 auto;
+    max-width: 46ch;
+    color: color-mix(in srgb, var(--color-texto) 70%, transparent);
+    font-size: 1.05rem;
+}
+
+/* Canales: tarjetas grandes con la acción visible. */
+.canales {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: var(--espacio-4);
+    margin-bottom: var(--espacio-6);
+}
+
+.canal {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--espacio-2);
+    padding: var(--espacio-5);
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-tarjeta, 16px);
+    text-decoration: none;
+    transition: transform var(--transicion), box-shadow var(--transicion), border-color var(--transicion);
+}
+
+.canal:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-principal);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .08);
+}
+
+.canal__icono {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-principal) 14%, transparent);
+    color: var(--color-principal);
+    margin-bottom: var(--espacio-2);
+}
+
+.canal__icono svg { width: 22px; height: 22px; }
+
+.canal__clave {
+    font-size: .78rem;
+    font-weight: 650;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-texto) 55%, transparent);
+}
+
+.canal__valor { font-size: 1.02rem; font-weight: 600; word-break: break-word; }
+
+.canal__accion { margin-top: auto; color: var(--color-principal); font-weight: 600; font-size: .95rem; }
+
+/* Información: tarjetas más sobrias en dos columnas. */
+.contacto-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--espacio-4);
+}
+
+.tarjeta-info {
+    padding: var(--espacio-5);
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-tarjeta, 16px);
+}
+
+.tarjeta-info__titulo {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-2);
+    font-weight: 650;
+    margin-bottom: var(--espacio-3);
+}
+
+.tarjeta-info__titulo svg { width: 20px; height: 20px; color: var(--color-principal); }
+
+.tarjeta-info__texto { margin: 0; line-height: 1.6; }
+
+.tarjeta-info--mapa { padding: var(--espacio-3); grid-column: 1 / -1; }
+.tarjeta-info--mapa .mapa { aspect-ratio: 16 / 7; }

@@ -144,45 +144,50 @@
         ].filter(Boolean);
 
 
-        const columnaDatos = datos.length > 0
-            ? crear("div", {}, datos.map(([nombreIcono, clave, valor, enlace]) =>
-                crear("div", { clase: "dato-contacto" }, [
-                    icono(nombreIcono),
-                    crear("div", {}, [
-                        crear("div", { clase: "dato-contacto__clave", texto: clave }),
-                        crear("div", { clase: "dato-contacto__valor" }, [
-                            enlace
-                                ? crear("a", {
-                                    href: enlace,
-                                    target: enlace.startsWith("http") ? "_blank" : null,
-                                    rel: enlace.startsWith("http") ? "noopener noreferrer" : null,
-                                    texto: valor
-                                  })
-                                : valor
-                        ])
-                    ])
-                ])
-              ))
-            : EP.piezas.vacio({
-                titulo: "Todavía no cargamos los datos de contacto",
-                texto: "Muy pronto vas a poder encontrarnos por acá."
-              });
+        // Los canales de escritura o llamada son acciones: cada uno es
+        // una tarjeta grande que abre la app correspondiente. Lo demás
+        // (dirección, horarios) es información y va en tarjetas simples.
+        const ACCION = { telefono: "Llamar", whatsapp: "Escribir", correo: "Enviar email" };
 
+        const canales = datos.filter(([nombreIcono]) => ACCION[nombreIcono])
+            .map(([nombreIcono, clave, valor, enlace]) =>
+                crear("a", {
+                    clase: "canal",
+                    href: enlace,
+                    target: enlace.startsWith("http") ? "_blank" : null,
+                    rel: enlace.startsWith("http") ? "noopener noreferrer" : null
+                }, [
+                    crear("span", { clase: "canal__icono" }, [icono(nombreIcono)]),
+                    crear("span", { clase: "canal__clave", texto: clave }),
+                    crear("span", { clase: "canal__valor", texto: valor }),
+                    crear("span", { clase: "canal__accion", texto: `${ACCION[nombreIcono]} →` })
+                ]));
 
-        const columnaExtra = crear("div", {}, [
+        const informacion = datos.filter(([nombreIcono]) => !ACCION[nombreIcono])
+            .map(([nombreIcono, clave, valor]) =>
+                crear("div", { clase: "tarjeta-info" }, [
+                    crear("div", { clase: "tarjeta-info__titulo" }, [
+                        icono(nombreIcono),
+                        crear("span", { texto: clave })
+                    ]),
+                    crear("p", { clase: "tarjeta-info__texto", texto: valor })
+                ]));
 
-            c.mapa_url && crear("iframe", {
-                clase: "mapa",
-                src: c.mapa_url,
-                loading: "lazy",
-                title: "Dónde estamos",
-                referrerpolicy: "no-referrer-when-downgrade"
-            }),
+        const tarjetas = [
+            ...informacion,
 
-            config.redes.length > 0 && crear("div", {
-                estilo: c.mapa_url ? "margin-top:28px" : null
-            }, [
-                crear("p", { clase: "pie__titulo", texto: "Seguinos" }),
+            c.mapa_url && crear("div", { clase: "tarjeta-info tarjeta-info--mapa" }, [
+                crear("iframe", {
+                    clase: "mapa",
+                    src: c.mapa_url,
+                    loading: "lazy",
+                    title: "Dónde estamos",
+                    referrerpolicy: "no-referrer-when-downgrade"
+                })
+            ]),
+
+            config.redes.length > 0 && crear("div", { clase: "tarjeta-info" }, [
+                crear("div", { clase: "tarjeta-info__titulo", texto: "Seguinos" }),
                 crear("div", { clase: "redes" }, config.redes.map(red =>
                     crear("a", {
                         clase: "red",
@@ -194,22 +199,34 @@
                 ))
             ]),
 
-            config.medios_pago.length > 0 && crear("div", { estilo: "margin-top:28px" }, [
-                crear("p", { clase: "pie__titulo", texto: "Formas de pago" }),
+            config.medios_pago.length > 0 && crear("div", { clase: "tarjeta-info" }, [
+                crear("div", { clase: "tarjeta-info__titulo", texto: "Formas de pago" }),
                 crear("div", { clase: "pagos" }, config.medios_pago.map(medio =>
                     crear("span", { clase: "pago", texto: medio.nombre })
                 ))
             ])
-        ]);
+        ];
+
+        const cuerpo = datos.length > 0
+            ? [
+                canales.length > 0 && crear("div", { clase: "canales" }, canales),
+                tarjetas.some(Boolean) && crear("div", { clase: "contacto-info" }, tarjetas)
+              ]
+            : EP.piezas.vacio({
+                titulo: "Todavía no cargamos los datos de contacto",
+                texto: "Muy pronto vas a poder encontrarnos por acá."
+              });
 
 
-        reemplazar(principal, crear("div", { clase: "contenido-pagina" }, [
-            crear("h1", { clase: "contenido-pagina__titulo", texto: "Contacto" }),
-            crear("p", {
-                clase: "contenido-pagina__subtitulo",
-                texto: "Escribinos y te respondemos a la brevedad."
-            }),
-            crear("div", { clase: "contacto" }, [columnaDatos, columnaExtra])
+        reemplazar(principal, crear("div", { clase: "contenido-pagina contacto-pagina" }, [
+            crear("header", { clase: "contacto-cabecera" }, [
+                crear("h1", { clase: "contacto-cabecera__titulo", texto: "Contacto" }),
+                crear("p", {
+                    clase: "contacto-cabecera__texto",
+                    texto: "Escribinos y te respondemos a la brevedad."
+                })
+            ]),
+            crear("div", { clase: "contacto-cuerpo" }, cuerpo)
         ]));
     }
 
