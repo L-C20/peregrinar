@@ -343,6 +343,9 @@ window.EP = window.EP || {};
                             })]),
                             crear("li", {}, [crear("a", {
                                 clase: "pie__enlace", href: "/contacto", texto: "Contacto"
+                            })]),
+                            crear("li", {}, [crear("a", {
+                                clase: "pie__enlace", href: "/seguimiento", texto: "Seguir mi pedido"
                             })])
                         ])
                     ]),

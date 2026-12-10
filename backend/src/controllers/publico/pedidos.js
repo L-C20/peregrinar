@@ -74,4 +74,37 @@ async function consultar(req, res) {
 }
 
 
-module.exports = { crear, consultar };
+// -----------------------------------------------------
+// POST /api/public/pedidos/seguimiento
+// El cliente busca su pedido con número y email. Cada búsqueda
+// fallida cuenta contra el límite por IP, así que no se puede
+// probar números al azar.
+// -----------------------------------------------------
+
+async function seguir(req, res) {
+
+    const numero = validar.numero(req.body?.numero, {
+        campo: "el número de pedido", requerido: true, min: 1, entero: true
+    });
+
+    const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+
+    if (!email || email.length > 200 || !email.includes("@")) {
+        throw errores.solicitudInvalida("Ingresá el email con el que hiciste el pedido");
+    }
+
+    const pedido = await pedidosRepo.publicoPorNumeroYEmail(req.tenant.id, numero, email);
+
+    // Mismo mensaje si el número no existe o el email no coincide:
+    // así no se puede averiguar qué pedidos hay.
+    if (!pedido) {
+        throw errores.noEncontrado("No encontramos un pedido con esos datos");
+    }
+
+    req.registrarUso?.();
+
+    return exito(res, pedido);
+}
+
+
+module.exports = { crear, consultar, seguir };

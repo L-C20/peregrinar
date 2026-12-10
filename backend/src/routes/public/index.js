@@ -65,5 +65,11 @@ router.post("/pedidos",
 
 router.get("/pedidos/:id", pedidos.consultar);
 
+// Mismo límite que crear: el seguimiento tampoco se puede martillar.
+router.post("/pedidos/seguimiento",
+    limitarPorIp("seguimiento", 10, 10 * 60 * 1000,
+        "Demasiadas búsquedas. Probá de nuevo en unos minutos"),
+    pedidos.seguir);
+
 
 module.exports = router;
