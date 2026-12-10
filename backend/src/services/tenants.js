@@ -93,9 +93,46 @@ function contenidoBase(nombreTienda) {
                 titulo: "Términos y condiciones",
                 subtitulo: "Condiciones de compra",
                 contenido:
-                    "<p>Completá aquí las condiciones de compra de la tienda: " +
-                    "precios, formas de pago, envíos, cambios y devoluciones.</p>" +
-                    "<p>Al realizar un pedido, el cliente acepta estas condiciones.</p>"
+                    `<p>Estas condiciones regulan las compras que se realizan en la tienda ${nombreTienda}. ` +
+                    "Al realizar un pedido, aceptás lo que se indica aquí.</p>" +
+
+                    "<h3>1. Productos y precios</h3>" +
+                    "<p>Los productos se muestran con sus características y precio vigentes. " +
+                    "Los precios están expresados en la moneda indicada en la tienda e incluyen los impuestos " +
+                    "que correspondan. El stock es limitado: si un producto se agota después de tu pedido, " +
+                    "te avisamos y te ofrecemos alternativas o la devolución de lo pagado.</p>" +
+
+                    "<h3>2. Pedidos y pagos</h3>" +
+                    "<p>Tu pedido queda confirmado cuando se acredita el pago o cuando la tienda lo confirma " +
+                    "por el medio que elegiste. Las formas de pago disponibles se muestran al finalizar la compra.</p>" +
+
+                    "<h3>3. Envíos y retiro</h3>" +
+                    "<p>Los plazos y costos de envío se informan antes de confirmar el pedido. " +
+                    "Si elegís retirar en persona, te indicamos los datos y horarios para hacerlo.</p>" +
+
+                    "<h3>4. Cambios y devoluciones</h3>" +
+                    "<p>Si recibís un producto dañado o distinto al que compraste, comunicate con la tienda " +
+                    "dentro de los primeros días desde la entrega, con fotos del problema, y te ofrecemos " +
+                    "el cambio o la devolución del dinero.</p>" +
+                    "<p>Cuando la compra se realiza a distancia, tenés derecho a revocar la aceptación " +
+                    "dentro de los 10 días corridos desde la recepción del producto, conforme a la " +
+                    "Ley de Defensa del Consumidor. Para ejercerlo, comunicate con la tienda y devolvé el " +
+                    "producto en el mismo estado en que lo recibiste.</p>" +
+
+                    "<h3>5. Datos personales</h3>" +
+                    "<p>Los datos que nos das para comprar se tratan como indica la página " +
+                    "<a href=\"/p/privacidad\">Privacidad y cookies</a>.</p>" +
+
+                    "<h3>6. Propiedad intelectual</h3>" +
+                    "<p>Los textos, imágenes y diseños de la tienda son de su titular. " +
+                    "No pueden reproducirse sin autorización.</p>" +
+
+                    "<h3>7. Cambios en estas condiciones</h3>" +
+                    "<p>La tienda puede actualizar estas condiciones. Rigen las vigentes al momento de tu compra.</p>" +
+
+                    "<h3>8. Contacto y ley aplicable</h3>" +
+                    "<p>Para consultas o reclamos, usá los datos de contacto que aparecen en la tienda. " +
+                    "Estas condiciones se rigen por las leyes de la República Argentina.</p>"
             }
         ],
         faq: [
