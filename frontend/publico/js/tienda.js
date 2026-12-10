@@ -445,7 +445,47 @@ window.EP = window.EP || {};
 
         principal.after(construirPie(configuracion));
 
+        avisoCookies(configuracion);
+
         return configuracion;
+    }
+
+
+    // Aviso de cookies: se muestra una vez por tienda y navegador.
+    // La tienda solo usa cookies técnicas (la que recuerda qué tienda
+    // se está viendo) y el carrito en el propio navegador. No hay
+    // cookies de publicidad ni de terceros.
+    function avisoCookies(config) {
+
+        const clave = `ep_aviso_cookies_${config.tienda.slug}`;
+
+        let visto = false;
+        try { visto = localStorage.getItem(clave) === "1"; } catch { /* navegador sin almacenamiento */ }
+        if (visto) return;
+
+        const tienePrivacidad = config.paginas.some(p => p.clave === "privacidad");
+
+        const aviso = crear("div", { clase: "aviso-cookies", role: "region", "aria-label": "Aviso de cookies" }, [
+            crear("p", {
+                clase: "aviso-cookies__texto",
+                texto: "Usamos cookies técnicas para recordar tu carrito y la tienda que estás viendo. " +
+                       "No usamos cookies de publicidad."
+            }),
+            crear("div", { clase: "aviso-cookies__acciones" }, [
+                tienePrivacidad && crear("a", {
+                    clase: "pie__enlace", href: "/p/privacidad", texto: "Más información"
+                }),
+                crear("button", {
+                    clase: "ep-boton ep-boton--primario", type: "button",
+                    onClick: () => {
+                        try { localStorage.setItem(clave, "1"); } catch { /* sin almacenamiento */ }
+                        aviso.remove();
+                    }
+                }, ["Entendido"])
+            ])
+        ]);
+
+        document.body.append(aviso);
     }
 
 

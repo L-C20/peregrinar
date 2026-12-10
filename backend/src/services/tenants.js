@@ -70,6 +70,32 @@ function contenidoBase(nombreTienda) {
                 contenido:
                     "<p>Describí los trabajos personalizados que podés realizar.</p>" +
                     "<p>Invitá a tus clientes a escribirte para pedir un presupuesto.</p>"
+            },
+            {
+                clave: "privacidad",
+                titulo: "Privacidad y cookies",
+                subtitulo: "Cómo cuidamos tus datos",
+                contenido:
+                    `<p>${nombreTienda} pide solo los datos necesarios para atender tu compra: ` +
+                    "nombre, email, teléfono y, si corresponde, dirección de envío.</p>" +
+                    "<p>Los usamos únicamente para gestionar tus pedidos y contactarte por ellos. " +
+                    "No los vendemos ni los compartimos con terceros con fines publicitarios.</p>" +
+                    "<h3>Cookies</h3>" +
+                    "<p>Usamos cookies técnicas para recordar la tienda que estás viendo y el carrito " +
+                    "en tu navegador. No usamos cookies de publicidad.</p>" +
+                    "<h3>Seguridad</h3>" +
+                    "<p>La tienda funciona con conexión cifrada (HTTPS). Para comprar no necesitás " +
+                    "crear una contraseña, y los datos de pago se procesan por el medio de pago que elijas.</p>" +
+                    "<p>Completá aquí cómo podés pedir la baja o la corrección de tus datos.</p>"
+            },
+            {
+                clave: "terminos",
+                titulo: "Términos y condiciones",
+                subtitulo: "Condiciones de compra",
+                contenido:
+                    "<p>Completá aquí las condiciones de compra de la tienda: " +
+                    "precios, formas de pago, envíos, cambios y devoluciones.</p>" +
+                    "<p>Al realizar un pedido, el cliente acepta estas condiciones.</p>"
             }
         ],
         faq: [
